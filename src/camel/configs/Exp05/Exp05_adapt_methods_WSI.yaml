@@ -1,0 +1,92 @@
+# ============================================================================
+# Target-adaptation recipes for the WSI_only models  (merged into cfg['adaptation'] via --adapt_config)
+#
+# One file PER MODALITY, used for every training strategy of that modality (direct / pretrain / meta /
+# pretrain_meta), so that within a modality only the initialisation differs between runs.
+# The files differ ONLY in the `meta` block, which must reproduce the inner loop the modality's MeL
+# checkpoint was meta-trained with (train.meta.k_steps_inn / train.meta.optimizer.inner):
+#   summer-sweep-4 (WSI MeL-MIX): K = 5, SGD lr 5e-3, wd 0.01   [smart-sweep-1 (MeL-BC) uses lr 1e-2: needs its own file]
+# Exp04_adapt_methods_RNA.yaml / _WSI.yaml / Exp04_adapt_methods.yaml (MM, MM_Contrastive).
+# main_wandb.py / learning_curves.py check the meta block against the checkpoint and stop on a mismatch.
+# Select the method with `method:` below or with --adapt_method on the command line.
+# ============================================================================
+
+method: head                 # full | head | lp_ft | llrd | lora | meta   (finetune = legacy PFL block)
+
+# Early stopping for `epochs` stages (shared by every method & strategy):
+#   train_loss – stop when the episode loss plateaus (restores the lowest-loss state)
+#   source_val – stop on the source-validation C-index (previous PFL behaviour; slow, measures source fit)
+#   none       – fixed budget (`epochs`), keep the last state
+early_stopping: train_loss
+
+protocol: fixed_split
+reps: 5 
+protocol_params:
+  fixed_split:
+    test_ratio: 0.20
+    n_episodes: 10
+    episode_size: 20
+    uncensored_ratio: 0.3
+
+# Each block = one stage (lp_ft = two stages). A stage defines EITHER
+#   epochs: N  -> supervised loop (grad-clip 1.0, early stopping as above)
+#   steps:  K  -> K full-batch optimisation steps (the Reptile inner loop, no early stopping)
+# batch_accum: null = whole episode per optimisation step (recommended for Cox with ~20 patients)
+adapt_method_params:
+
+  # Everything trainable (encoders + head)
+  full:
+    epochs: 30
+    batch_accum: null
+    early_stop_patience: 10
+    min_delta: 0.0001
+    optimizer: {name: adam, lr: 5.0e-4, weight_decay: 0.01, lr_decay: 1.0}
+
+  # Survival head only (surv_head.*); encoders frozen AND in eval mode (fixed features)
+  head:
+    epochs: 30
+    batch_accum: null
+    early_stop_patience: 10
+    min_delta: 0.0001
+    optimizer: {name: adam, lr: 1.0e-3, weight_decay: 0.01, lr_decay: 1.0}
+
+  # Kumar et al. 2022: (1) fit the head on frozen features, (2) unfreeze all with a smaller LR.
+  # Fresh optimizer state in stage 2. Setting ft.optimizer.lr_decay < 1 gives LP-FT + LLRD.
+  lp_ft:
+    lp:
+      epochs: 30
+      batch_accum: null
+      early_stop_patience: 10
+      min_delta: 0.0001
+      optimizer: {name: adam, lr: 1.0e-3, weight_decay: 0.01, lr_decay: 1.0}
+    ft:
+      epochs: 30
+      batch_accum: null
+      early_stop_patience: 10
+      min_delta: 0.0001
+      optimizer: {name: adam, lr: 1.0e-4, weight_decay: 0.01, lr_decay: 1.0}
+
+  # Full fine-tuning with layer-wise LR decay: lr * lr_decay**depth, depth 0 = head output layer
+  llrd:
+    epochs: 30
+    batch_accum: null
+    early_stop_patience: 10
+    min_delta: 0.0001
+    optimizer: {name: adam, lr: 5.0e-4, weight_decay: 0.01, lr_decay: 0.7}
+
+  # LoRA (Hu et al. 2022): encoder Linear weights frozen, low-rank ΔW = (alpha/rank)·B·A trained
+  # on each encoder Linear (+ the full survival head). B = 0 at init -> starts from the zero-shot model.
+  # Adapters are merged into the weights after the episode. Layers with min(in,out) <= rank are left frozen.
+  lora:
+    epochs: 30
+    batch_accum: null
+    early_stop_patience: 10
+    min_delta: 0.0001
+    lora: {rank: 8, alpha: 16, dropout: 0.0}
+    optimizer: {name: adam, lr: 1.0e-3, weight_decay: 0.01, lr_decay: 1.0}
+
+  # Reptile-style K-step adaptation = the MeL checkpoint's inner loop (summer-sweep-4 (WSI MeL-MIX)), usable for every strategy
+  meta:
+    steps: 5
+    batch_accum: null
+    optimizer: {name: sgd, lr: 5.0e-3, weight_decay: 0.01, lr_decay: 1.0}

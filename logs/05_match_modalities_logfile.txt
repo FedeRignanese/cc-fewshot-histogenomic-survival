@@ -1,0 +1,227 @@
+2026-04-20 10:54:35,663 - INFO - Reading .csv files  |  
+2026-04-20 10:54:50,694 - INFO - ✅ 05a_modalities_by_pids.csv saved to /camel_nki_uu_mount/data/05a_modalities_by_pids.csv  |  
+2026-04-20 10:54:50,725 - INFO - ✅ 05b_modalities_by_samples.csv saved to /camel_nki_uu_mount/data/05b_modalities_by_samples.csv  |  
+2026-04-20 10:54:50,743 - INFO - Saving cohort-level summary table...  |  
+2026-04-20 10:54:50,747 - INFO - ✅ Saved to /camel_nki_uu_mount/data/05c_modalities_by_cohort.csv  |  
+2026-04-20 10:54:50,785 - INFO - ✅ Saved to /camel_nki_uu_mount/data/05d_full_slid_table.csv  |  
+2026-04-20 10:54:50,808 - INFO - ============================================================  |  
+2026-04-20 10:54:50,809 - INFO -   📋  MODALITY MATCHING INFO SAVED  |  
+2026-04-20 10:54:50,809 - INFO - ============================================================  |  
+2026-04-20 10:54:50,809 - INFO -   📁 Output   : /camel_nki_uu_mount/data/05_modalities_info.json  |  
+2026-04-20 10:54:50,810 - INFO -   🗓  Date     : 2026-04-20T10:54:50.792716  |  
+2026-04-20 10:54:50,810 - INFO -   👤 Patients : 6,881  |  🧪 Cohorts: 15  |  
+2026-04-20 10:54:50,810 - INFO -   🔬 Samples  : 7,496  |  🖼  Slides : 6,179 unique  |  
+2026-04-20 10:55:58,622 - INFO - Reading .csv files  |  
+2026-04-20 10:56:06,049 - INFO - ✅ 05a_modalities_by_pids.csv saved to /camel_nki_uu_mount/data/05a_modalities_by_pids.csv  |  
+2026-04-20 10:56:06,080 - INFO - ✅ 05b_modalities_by_samples.csv saved to /camel_nki_uu_mount/data/05b_modalities_by_samples.csv  |  
+2026-04-20 10:56:06,097 - INFO - Saving cohort-level summary table...  |  
+2026-04-20 10:56:06,100 - INFO - ✅ Saved to /camel_nki_uu_mount/data/05c_modalities_by_cohort.csv  |  
+2026-04-20 10:56:06,137 - INFO - ✅ Saved to /camel_nki_uu_mount/data/05d_full_slid_table.csv  |  
+2026-04-20 10:56:06,161 - INFO - ============================================================  |  
+2026-04-20 10:56:06,161 - INFO -   📋  MODALITY MATCHING INFO SAVED  |  
+2026-04-20 10:56:06,161 - INFO - ============================================================  |  
+2026-04-20 10:56:06,162 - INFO -   📁 Output   : /camel_nki_uu_mount/data/05_modalities_info.json  |  
+2026-04-20 10:56:06,162 - INFO -   🗓  Date     : 2026-04-20T10:56:06.145497  |  
+2026-04-20 10:56:06,162 - INFO -   👤 Patients : 6,881  |  🧪 Cohorts: 15  |  
+2026-04-20 10:56:06,162 - INFO -   🔬 Samples  : 7,496  |  🖼  Slides : 6,179 unique  |  
+2026-04-20 10:56:06,163 - INFO -   |  
+2026-04-20 10:56:06,163 - INFO -   Modality       Patients   Proportion     Samples  |  
+2026-04-20 10:56:06,163 - INFO -   ------------------------------------------------  |  
+2026-04-20 10:56:06,163 - INFO -   clinical          6,881       100.0%       7,496  |  
+2026-04-20 10:56:06,164 - INFO -   wsi               5,564        80.9%       6,179  |  
+2026-04-20 10:56:06,164 - INFO -   rna               6,637        96.5%       7,250  |  
+2026-04-20 10:56:06,164 - INFO -   full              5,482        79.7%       6,095  |  
+2026-04-20 10:56:06,164 - INFO -   |  
+2026-04-20 10:56:06,164 - INFO -   ⏱  Survival  — events: 2,136 | censored (all): 4,745 (69.0%)  |  
+2026-04-20 10:56:06,165 - INFO -                — censored (full-modality only): 3,879 (70.8%)  |  
+2026-04-20 10:56:06,165 - INFO -   |  
+2026-04-20 10:56:06,165 - INFO -   📊 Per-cohort breakdown:  |  
+2026-04-20 10:56:06,165 - INFO -      TCGA-BLCA        408 pts | full:  292 (71.6%)  |  
+2026-04-20 10:56:06,166 - INFO -      TCGA-BRCA       1095 pts | full: 1047 (95.6%)  |  
+2026-04-20 10:56:06,166 - INFO -      TCGA-CESC        307 pts | full:  195 (63.5%)  |  
+2026-04-20 10:56:06,166 - INFO -      TCGA-COAD        458 pts | full:  428 (93.4%)  |  
+2026-04-20 10:56:06,166 - INFO -      TCGA-HNSC        526 pts | full:  440 (83.7%)  |  
+2026-04-20 10:56:06,166 - INFO -      TCGA-KIRC        537 pts | full:  509 (94.8%)  |  
+2026-04-20 10:56:06,166 - INFO -      TCGA-KIRP        290 pts | full:  260 (89.7%)  |  
+2026-04-20 10:56:06,167 - INFO -      TCGA-LIHC        375 pts | full:  331 (88.3%)  |  
+2026-04-20 10:56:06,167 - INFO -      TCGA-LUAD        511 pts | full:  454 (88.8%)  |  
+2026-04-20 10:56:06,167 - INFO -      TCGA-LUSC        498 pts | full:  468 (94.0%)  |  
+2026-04-20 10:56:06,167 - INFO -      TCGA-OV          580 pts | full:   83 (14.3%)  |  
+2026-04-20 10:56:06,168 - INFO -      TCGA-PRAD        498 pts | full:  347 (69.7%)  |  
+2026-04-20 10:56:06,168 - INFO -      TCGA-SARC        261 pts | full:  221 (84.7%)  |  
+2026-04-20 10:56:06,168 - INFO -      TCGA-SKCM        103 pts | full:   89 (86.4%)  |  
+2026-04-20 10:56:06,168 - INFO -      TCGA-STAD        434 pts | full:  318 (73.3%)  |  
+2026-04-20 10:56:06,171 - INFO - ============================================================  |  
+2026-04-20 10:56:06,171 - INFO - ✅ Modalities summary info saved  |  
+2026-04-20 11:01:51,880 - INFO - Reading .csv files  |  
+2026-04-20 11:01:59,112 - INFO - ✅ 05a_modalities_by_pids.csv saved to /camel_nki_uu_mount/data/05a_modalities_by_pids.csv  |  
+2026-04-20 11:01:59,143 - INFO - ✅ 05b_modalities_by_samples.csv saved to /camel_nki_uu_mount/data/05b_modalities_by_samples.csv  |  
+2026-04-20 11:01:59,160 - INFO - Saving cohort-level summary table...  |  
+2026-04-20 11:01:59,164 - INFO - ✅ Saved to /camel_nki_uu_mount/data/05c_modalities_by_cohort.csv  |  
+2026-04-20 11:01:59,202 - INFO - ✅ Saved to /camel_nki_uu_mount/data/05d_full_slid_table.csv  |  
+2026-04-20 11:01:59,225 - INFO - ============================================================  |  
+2026-04-20 11:01:59,225 - INFO -   📋  MODALITY MATCHING INFO SAVED  |  
+2026-04-20 11:01:59,226 - INFO - ============================================================  |  
+2026-04-20 11:01:59,226 - INFO -   📁 Output   : /camel_nki_uu_mount/data/05_modalities_info.json  |  
+2026-04-20 11:01:59,226 - INFO -   🗓  Date     : 2026-04-20T11:01:59.209616  |  
+2026-04-20 11:01:59,226 - INFO -   👤 Patients : 6,881  |  🧪 Cohorts: 15  |  
+2026-04-20 11:01:59,226 - INFO -   🔬 Samples  : 7,496  |  🖼  Slides : 6,179 unique  |  
+2026-04-20 11:01:59,226 - INFO -   |  
+2026-04-20 11:01:59,226 - INFO -   Modality       Patients   Proportion     Samples  |  
+2026-04-20 11:01:59,227 - INFO -   ------------------------------------------------  |  
+2026-04-20 11:01:59,227 - INFO -   clinical          6,881       100.0%       7,496  |  
+2026-04-20 11:01:59,227 - INFO -   wsi               5,564        80.9%       6,179  |  
+2026-04-20 11:01:59,227 - INFO -   rna               6,637        96.5%       7,250  |  
+2026-04-20 11:01:59,228 - INFO -   full              5,482        79.7%       6,095  |  
+2026-04-20 11:01:59,228 - INFO -   |  
+2026-04-20 11:01:59,228 - INFO -   ⏱  Survival  — events: 2,136 | censored (all): 4,745 (69.0%)  |  
+2026-04-20 11:01:59,228 - INFO -                — censored (full-modality only): 3,879 (70.8%)  |  
+2026-04-20 11:01:59,229 - INFO -   |  
+2026-04-20 11:01:59,229 - INFO -   📊 Per-cohort breakdown:  |  
+2026-04-20 11:01:59,229 - INFO -      TCGA-BRCA       1095 pts | full: 1047 (95.6%)  |  
+2026-04-20 11:01:59,229 - INFO -      TCGA-KIRC        537 pts | full:  509 (94.8%)  |  
+2026-04-20 11:01:59,229 - INFO -      TCGA-LUSC        498 pts | full:  468 (94.0%)  |  
+2026-04-20 11:01:59,229 - INFO -      TCGA-LUAD        511 pts | full:  454 (88.8%)  |  
+2026-04-20 11:01:59,229 - INFO -      TCGA-HNSC        526 pts | full:  440 (83.7%)  |  
+2026-04-20 11:01:59,230 - INFO -      TCGA-COAD        458 pts | full:  428 (93.4%)  |  
+2026-04-20 11:01:59,230 - INFO -      TCGA-PRAD        498 pts | full:  347 (69.7%)  |  
+2026-04-20 11:01:59,230 - INFO -      TCGA-LIHC        375 pts | full:  331 (88.3%)  |  
+2026-04-20 11:01:59,230 - INFO -      TCGA-STAD        434 pts | full:  318 (73.3%)  |  
+2026-04-20 11:01:59,230 - INFO -      TCGA-BLCA        408 pts | full:  292 (71.6%)  |  
+2026-04-20 11:01:59,230 - INFO -      TCGA-KIRP        290 pts | full:  260 (89.7%)  |  
+2026-04-20 11:01:59,230 - INFO -      TCGA-SARC        261 pts | full:  221 (84.7%)  |  
+2026-04-20 11:01:59,230 - INFO -      TCGA-CESC        307 pts | full:  195 (63.5%)  |  
+2026-04-20 11:01:59,230 - INFO -      TCGA-SKCM        103 pts | full:   89 (86.4%)  |  
+2026-04-20 11:01:59,231 - INFO -      TCGA-OV          580 pts | full:   83 (14.3%)  |  
+2026-04-20 11:01:59,231 - INFO - ============================================================  |  
+2026-04-20 11:01:59,231 - INFO - ✅ Modalities summary info saved  |  
+2026-04-20 11:04:49,226 - INFO - Reading .csv files  |  
+2026-04-20 11:04:56,437 - INFO - ✅ 05a_modalities_by_pids.csv saved to /camel_nki_uu_mount/data/05a_modalities_by_pids.csv  |  
+2026-04-20 11:04:56,468 - INFO - ✅ 05b_modalities_by_samples.csv saved to /camel_nki_uu_mount/data/05b_modalities_by_samples.csv  |  
+2026-04-20 11:04:56,486 - INFO - Saving cohort-level summary table...  |  
+2026-04-20 11:04:56,489 - INFO - ✅ Saved to /camel_nki_uu_mount/data/05c_modalities_by_cohort.csv  |  
+2026-04-20 11:04:56,526 - INFO - ✅ Saved to /camel_nki_uu_mount/data/05d_full_slid_table.csv  |  
+2026-04-20 11:04:56,549 - INFO - ============================================================  |  
+2026-04-20 11:04:56,549 - INFO -   📋  MODALITY MATCHING INFO SAVED  |  
+2026-04-20 11:04:56,550 - INFO - ============================================================  |  
+2026-04-20 11:04:56,550 - INFO -   📁 Output   : /camel_nki_uu_mount/data/05_modalities_info.json  |  
+2026-04-20 11:04:56,550 - INFO -   🗓  Date     : 2026-04-20T11:04:56.533794  |  
+2026-04-20 11:04:56,550 - INFO -   👤 Patients : 6,881  |  🧪 Cohorts: 15  |  
+2026-04-20 11:04:56,550 - INFO -   🔬 Samples  : 7,496  |  🖼  Slides : 6,179 unique  |  
+2026-04-20 11:04:56,551 - INFO -   |  
+2026-04-20 11:04:56,551 - INFO -   Modality       Patients   Proportion     Samples  |  
+2026-04-20 11:04:56,551 - INFO -   ------------------------------------------------  |  
+2026-04-20 11:04:56,551 - INFO -   clinical          6,881       100.0%       7,496  |  
+2026-04-20 11:04:56,552 - INFO -   wsi               5,564        80.9%       6,179  |  
+2026-04-20 11:04:56,552 - INFO -   rna               6,637        96.5%       7,250  |  
+2026-04-20 11:04:56,552 - INFO -   full              5,482        79.7%       6,095  |  
+2026-04-20 11:04:56,552 - INFO -   |  
+2026-04-20 11:04:56,553 - INFO -   ⏱  Survival  — events: 2,136 | censored (all): 4,745 (69.0%)  |  
+2026-04-20 11:04:56,553 - INFO -                — censored (full-modality only): 3,879 (70.8%)  |  
+2026-04-20 11:04:56,553 - INFO -   |  
+2026-04-20 11:04:56,553 - INFO -   📊 Per-cohort breakdown:  |  
+2026-04-20 11:04:56,553 - INFO -      TCGA-BRCA       1095 pts | full: 1047 (95.6%)  |  
+2026-04-20 11:04:56,553 - INFO -      TCGA-KIRC        537 pts | full:  509 (94.8%)  |  
+2026-04-20 11:04:56,553 - INFO -      TCGA-LUSC        498 pts | full:  468 (94.0%)  |  
+2026-04-20 11:04:56,553 - INFO -      TCGA-LUAD        511 pts | full:  454 (88.8%)  |  
+2026-04-20 11:04:56,554 - INFO -      TCGA-HNSC        526 pts | full:  440 (83.7%)  |  
+2026-04-20 11:04:56,554 - INFO -      TCGA-COAD        458 pts | full:  428 (93.4%)  |  
+2026-04-20 11:04:56,554 - INFO -      TCGA-PRAD        498 pts | full:  347 (69.7%)  |  
+2026-04-20 11:04:56,554 - INFO -      TCGA-LIHC        375 pts | full:  331 (88.3%)  |  
+2026-04-20 11:04:56,554 - INFO -      TCGA-STAD        434 pts | full:  318 (73.3%)  |  
+2026-04-20 11:04:56,555 - INFO -      TCGA-BLCA        408 pts | full:  292 (71.6%)  |  
+2026-04-20 11:04:56,555 - INFO -      TCGA-KIRP        290 pts | full:  260 (89.7%)  |  
+2026-04-20 11:04:56,555 - INFO -      TCGA-SARC        261 pts | full:  221 (84.7%)  |  
+2026-04-20 11:04:56,555 - INFO -      TCGA-CESC        307 pts | full:  195 (63.5%)  |  
+2026-04-20 11:04:56,556 - INFO -      TCGA-SKCM        103 pts | full:   89 (86.4%)  |  
+2026-04-20 11:04:56,556 - INFO -      TCGA-OV          580 pts | full:   83 (14.3%)  |  
+2026-04-20 11:04:56,556 - INFO - ============================================================  |  
+2026-04-20 11:04:56,556 - INFO - ✅ Modalities summary info saved  |  
+2026-04-20 11:05:34,219 - INFO - Reading .csv files  |  
+2026-04-20 11:05:41,495 - INFO - ✅ 05a_modalities_by_pids.csv saved to /camel_nki_uu_mount/data/05a_modalities_by_pids.csv  |  
+2026-04-20 11:05:41,526 - INFO - ✅ 05b_modalities_by_samples.csv saved to /camel_nki_uu_mount/data/05b_modalities_by_samples.csv  |  
+2026-04-20 11:05:41,545 - INFO - Saving cohort-level summary table...  |  
+2026-04-20 11:05:41,548 - INFO - ✅ Saved to /camel_nki_uu_mount/data/05c_modalities_by_cohort.csv  |  
+2026-04-20 11:05:41,584 - INFO - ✅ Saved to /camel_nki_uu_mount/data/05d_full_slid_table.csv  |  
+2026-04-20 11:05:41,607 - INFO - ============================================================  |  
+2026-04-20 11:05:41,608 - INFO -   📋  MODALITY MATCHING INFO SAVED  |  
+2026-04-20 11:05:41,608 - INFO - ============================================================  |  
+2026-04-20 11:05:41,609 - INFO -   📁 Output   : /camel_nki_uu_mount/data/05_modalities_info.json  |  
+2026-04-20 11:05:41,609 - INFO -   🗓  Date     : 2026-04-20T11:05:41.591838  |  
+2026-04-20 11:05:41,609 - INFO -   👤 Patients : 6,881  |  🧪 Cohorts: 15  |  
+2026-04-20 11:05:41,610 - INFO -   🔬 Samples  : 7,496  |  🖼  Slides : 6,179 unique  |  
+2026-04-20 11:05:41,610 - INFO -   |  
+2026-04-20 11:05:41,610 - INFO -   Modality       Patients   Proportion     Samples  |  
+2026-04-20 11:05:41,610 - INFO -   ------------------------------------------------  |  
+2026-04-20 11:05:41,610 - INFO -   clinical          6,881       100.0%       7,496  |  
+2026-04-20 11:05:41,611 - INFO -   wsi               5,564        80.9%       6,179  |  
+2026-04-20 11:05:41,611 - INFO -   rna               6,637        96.5%       7,250  |  
+2026-04-20 11:05:41,611 - INFO -   full              5,482        79.7%       6,095  |  
+2026-04-20 11:05:41,611 - INFO -   |  
+2026-04-20 11:05:41,611 - INFO -   ⏱  Survival  — events: 2,136 | censored (all): 4,745 (69.0%)  |  
+2026-04-20 11:05:41,612 - INFO -                — censored (full-modality only): 3,879 (70.8%)  |  
+2026-04-20 11:05:41,612 - INFO -   |  
+2026-04-20 11:05:41,612 - INFO -   📊 Per-cohort breakdown:  |  
+2026-04-20 11:05:41,612 - INFO -   Project           Total    Full    Full%   Censored    Cens%  |  
+2026-04-20 11:05:41,612 - INFO -   ----------------------------------------------------------  |  
+2026-04-20 11:05:41,612 - INFO -   TCGA-BRCA         1,095   1,047    95.6%        902    82.4%  |  
+2026-04-20 11:05:41,612 - INFO -   TCGA-KIRC           537     509    94.8%        340    63.3%  |  
+2026-04-20 11:05:41,613 - INFO -   TCGA-LUSC           498     468    94.0%        270    54.2%  |  
+2026-04-20 11:05:41,613 - INFO -   TCGA-LUAD           511     454    88.8%        292    57.1%  |  
+2026-04-20 11:05:41,613 - INFO -   TCGA-HNSC           526     440    83.7%        235    44.7%  |  
+2026-04-20 11:05:41,613 - INFO -   TCGA-COAD           458     428    93.4%        331    72.3%  |  
+2026-04-20 11:05:41,613 - INFO -   TCGA-PRAD           498     347    69.7%        340    68.3%  |  
+2026-04-20 11:05:41,613 - INFO -   TCGA-LIHC           375     331    88.3%        211    56.3%  |  
+2026-04-20 11:05:41,613 - INFO -   TCGA-STAD           434     318    73.3%        197    45.4%  |  
+2026-04-20 11:05:41,614 - INFO -   TCGA-BLCA           408     292    71.6%        169    41.4%  |  
+2026-04-20 11:05:41,614 - INFO -   TCGA-KIRP           290     260    89.7%        219    75.5%  |  
+2026-04-20 11:05:41,614 - INFO -   TCGA-SARC           261     221    84.7%        138    52.9%  |  
+2026-04-20 11:05:41,614 - INFO -   TCGA-CESC           307     195    63.5%        151    49.2%  |  
+2026-04-20 11:05:41,614 - INFO -   TCGA-SKCM           103      89    86.4%         62    60.2%  |  
+2026-04-20 11:05:41,615 - INFO -   TCGA-OV             580      83    14.3%         22     3.8%  |  
+2026-04-20 11:05:41,615 - INFO - ============================================================  |  
+2026-04-20 11:05:41,615 - INFO - ✅ Modalities summary info saved  |  
+2026-04-20 11:21:11,782 - INFO - Reading .csv files  |  
+2026-04-20 11:21:19,132 - INFO - ✅ 05a_modalities_by_pids.csv saved to /camel_nki_uu_mount/data/05a_modalities_by_pids.csv  |  
+2026-04-20 11:21:19,162 - INFO - ✅ 05b_modalities_by_samples.csv saved to /camel_nki_uu_mount/data/05b_modalities_by_samples.csv  |  
+2026-04-20 11:21:19,181 - INFO - Saving cohort-level summary table...  |  
+2026-04-20 11:21:19,184 - INFO - ✅ Saved to /camel_nki_uu_mount/data/05c_modalities_by_cohort.csv  |  
+2026-04-20 11:21:19,220 - INFO - ✅ Saved to /camel_nki_uu_mount/data/05d_full_slid_table.csv  |  
+2026-04-20 11:21:19,244 - INFO - ============================================================  |  
+2026-04-20 11:21:19,244 - INFO -   📋  MODALITY MATCHING INFO SAVED  |  
+2026-04-20 11:21:19,245 - INFO - ============================================================  |  
+2026-04-20 11:21:19,245 - INFO -   📁 Output   : /camel_nki_uu_mount/data/05_modalities_info.json  |  
+2026-04-20 11:21:19,245 - INFO -   🗓  Date     : 2026-04-20T11:21:19.228239  |  
+2026-04-20 11:21:19,245 - INFO -   👤 Patients : 6,881  |  🧪 Cohorts: 15  |  
+2026-04-20 11:21:19,245 - INFO -   🔬 Samples  : 7,496  |  🖼  Slides : 6,179 unique  |  
+2026-04-20 11:21:19,246 - INFO -   |  
+2026-04-20 11:21:19,246 - INFO -   Modality       Patients   Proportion     Samples  |  
+2026-04-20 11:21:19,246 - INFO -   ------------------------------------------------  |  
+2026-04-20 11:21:19,246 - INFO -   clinical          6,881       100.0%       7,496  |  
+2026-04-20 11:21:19,246 - INFO -   wsi               5,564        80.9%       6,179  |  
+2026-04-20 11:21:19,247 - INFO -   rna               6,637        96.5%       7,250  |  
+2026-04-20 11:21:19,247 - INFO -   full              5,482        79.7%       6,095  |  
+2026-04-20 11:21:19,247 - INFO -   |  
+2026-04-20 11:21:19,247 - INFO -   ⏱  Survival  — events: 2,136 | censored (all): 4,745 (69.0%)  |  
+2026-04-20 11:21:19,247 - INFO -                — censored (full-modality only): 3,879 (70.8%)  |  
+2026-04-20 11:21:19,247 - INFO -   |  
+2026-04-20 11:21:19,247 - INFO -   📊 Per-cohort breakdown:  |  
+2026-04-20 11:21:19,247 - INFO -   Project           Total    Full    Full%   Censored    Cens%  |  
+2026-04-20 11:21:19,248 - INFO -   ----------------------------------------------------------  |  
+2026-04-20 11:21:19,248 - INFO -   TCGA-BRCA         1,095   1,047    95.6%        902    86.2%  |  
+2026-04-20 11:21:19,248 - INFO -   TCGA-KIRC           537     509    94.8%        340    66.8%  |  
+2026-04-20 11:21:19,248 - INFO -   TCGA-LUSC           498     468    94.0%        270    57.7%  |  
+2026-04-20 11:21:19,248 - INFO -   TCGA-LUAD           511     454    88.8%        292    64.3%  |  
+2026-04-20 11:21:19,249 - INFO -   TCGA-HNSC           526     440    83.7%        235    53.4%  |  
+2026-04-20 11:21:19,249 - INFO -   TCGA-COAD           458     428    93.4%        331    77.3%  |  
+2026-04-20 11:21:19,249 - INFO -   TCGA-PRAD           498     347    69.7%        340    98.0%  |  
+2026-04-20 11:21:19,249 - INFO -   TCGA-LIHC           375     331    88.3%        211    63.7%  |  
+2026-04-20 11:21:19,249 - INFO -   TCGA-STAD           434     318    73.3%        197    61.9%  |  
+2026-04-20 11:21:19,249 - INFO -   TCGA-BLCA           408     292    71.6%        169    57.9%  |  
+2026-04-20 11:21:19,250 - INFO -   TCGA-KIRP           290     260    89.7%        219    84.2%  |  
+2026-04-20 11:21:19,250 - INFO -   TCGA-SARC           261     221    84.7%        138    62.4%  |  
+2026-04-20 11:21:19,250 - INFO -   TCGA-CESC           307     195    63.5%        151    77.4%  |  
+2026-04-20 11:21:19,250 - INFO -   TCGA-SKCM           103      89    86.4%         62    69.7%  |  
+2026-04-20 11:21:19,250 - INFO -   TCGA-OV             580      83    14.3%         22    26.5%  |  
+2026-04-20 11:21:19,251 - INFO - ============================================================  |  
+2026-04-20 11:21:19,251 - INFO - ✅ Modalities summary info saved  |  

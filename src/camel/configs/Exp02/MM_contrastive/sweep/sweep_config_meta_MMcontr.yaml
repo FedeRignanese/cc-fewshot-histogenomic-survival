@@ -1,0 +1,34 @@
+# sweep_config_pretrain_MMcontr.yaml
+# ============================================================================
+# STAGE 2 - Sweep of contrastive-specific hyperparameters for the MM-Contrastive model (pre-train).
+# Use best architecture from the base non-contrastive model sweep (Exp02_MM_best_pretrain_likely-sweep-3_config) 
+#and tune the contrastive-specific hyperparameters.
+
+method: grid
+metric:
+  name: val_metric
+  goal: maximize
+
+parameters: 
+  #------------------------------------- Hyperparams
+  task_sampling_mode:
+    values: ["mixed"]
+
+  batch_sizes:      # encoded as tring to allow for None value
+    values:
+      - "20:null"
+
+  k_steps_inn: 
+    values: [3] # [3, 5, 10]
+  
+  optimizer__outer__lr: 
+    values: [5e-5, 5e-4] # [5e-5, 5e-4, 1e-3]
+
+  optimizer_inner__lr:
+    values: [1e-3, 5e-3] # [1e-3, 5e-3, 1e-2]
+  
+  # Train params - contrastive loss
+  loss__lambda_cos:
+    values: [1.0, 0.5, 0.1]
+  loss__margin:
+    values: [0.3, 0.0] # 0.5 dropped because gets same values as 0.3 

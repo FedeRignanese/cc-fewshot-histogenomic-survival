@@ -1,0 +1,95 @@
+# ============================================================================
+# Shared target-adaptation recipes  (merged into cfg['adaptation'] via --adapt_config)
+#
+# Use THE SAME file for every training strategy (direct / pretrain / meta / pretrain_meta)
+# so that only the initialisation differs between runs. Select the method with
+# `method:` below or with --adapt_method on the command line.
+# ============================================================================
+
+method: head                 # full | head | lp_ft | llrd | lora | meta   (finetune = legacy PFL block)
+
+# Early stopping for `epochs` stages (shared by every method & strategy):
+#   train_loss – stop when the episode loss plateaus (restores the lowest-loss state)
+#   source_val – stop on the source-validation C-index (previous PFL behaviour; slow, measures source fit)
+#   none       – fixed budget (`epochs`), keep the last state
+early_stopping: train_loss
+
+protocol: fixed_split
+reps: 5 
+protocol_params:
+  fixed_split:
+    test_ratio: 0.20
+    n_episodes: 10
+    episode_size: 20
+    uncensored_ratio: 0.3
+
+# Each block = one stage (lp_ft = two stages). A stage defines EITHER
+#   epochs: N  -> supervised loop (grad-clip 1.0, early stopping as above)
+#   steps:  K  -> K full-batch optimisation steps (the Reptile inner loop, no early stopping)
+# batch_accum: null = whole episode per optimisation step (recommended for Cox with ~20 patients)
+adapt_method_params:
+
+  # Everything trainable (encoders + head)
+  full:
+    epochs: 30
+    batch_accum: null
+    early_stop_patience: 10
+    min_delta: 0.0001
+    optimizer: {name: adam, lr: 5.0e-4, weight_decay: 0.01, lr_decay: 1.0}
+
+  # Survival head only (surv_head.*); encoders frozen AND in eval mode (fixed features)
+  head:
+    epochs: 30
+    batch_accum: null
+    early_stop_patience: 10
+    min_delta: 0.0001
+    optimizer: {name: adam, lr: 1.0e-3, weight_decay: 0.01, lr_decay: 1.0}
+
+  # Kumar et al. 2022: (1) fit the head on frozen features, (2) unfreeze all with a smaller LR.
+  # Fresh optimizer state in stage 2. Setting ft.optimizer.lr_decay < 1 gives LP-FT + LLRD.
+  lp_ft:
+    lp:
+      epochs: 30
+      batch_accum: null
+      early_stop_patience: 10
+      min_delta: 0.0001
+      optimizer: {name: adam, lr: 1.0e-3, weight_decay: 0.01, lr_decay: 1.0}
+    ft:
+      epochs: 30
+      batch_accum: null
+      early_stop_patience: 10
+      min_delta: 0.0001
+      optimizer: {name: adam, lr: 1.0e-4, weight_decay: 0.01, lr_decay: 1.0}
+
+  # Full fine-tuning with layer-wise LR decay: lr * lr_decay**depth, depth 0 = head output layer
+  llrd:
+    epochs: 30
+    batch_accum: null
+    early_stop_patience: 10
+    min_delta: 0.0001
+    optimizer: {name: adam, lr: 5.0e-4, weight_decay: 0.01, lr_decay: 0.7}
+
+  # LoRA (Hu et al. 2022): encoder Linear weights frozen, low-rank ΔW = (alpha/rank)·B·A trained
+  # on each encoder Linear (+ the full survival head). B = 0 at init -> starts from the zero-shot model.
+  # Adapters are merged into the weights after the episode. Layers with min(in,out) <= rank are left frozen.
+  lora:
+    epochs: 30
+    batch_accum: null
+    early_stop_patience: 10
+    min_delta: 0.0001
+    lora: {rank: 8, alpha: 16, dropout: 0.0}
+    optimizer: {name: adam, lr: 1.0e-3, weight_decay: 0.01, lr_decay: 1.0}
+
+  # Reptile-style K-step adaptation (previous MeL default), usable for every strategy
+  meta:
+    steps: 3
+    batch_accum: null
+    optimizer: {name: sgd, lr: 5.0e-3, weight_decay: 0.01, lr_decay: 1.0}
+
+
+bootstrap:                  # paired bootstrap CI of Δ = C_adapted − C_base
+    enabled: true
+    n_boot: 500
+    alpha: 0.05
+    seed: 333
+    levels: [slide, patient]

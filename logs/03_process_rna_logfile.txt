@@ -1,0 +1,66 @@
+2026-04-20 08:47:57,014 - INFO - ▶️ Processing cohort BRCA  |  
+2026-04-20 08:50:34,670 - INFO -   ✅ Processed full RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_BRCA/TCGA-BRCA.rnaseq_full_proc.csv  |  
+2026-04-20 08:51:02,032 - INFO -   ✅ Processed & filtered (QC) RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_BRCA/TCGA-BRCA.rnaseq_filt_proc.csv  |  
+2026-04-20 08:51:02,035 - INFO -   ▶▶▶ 1,113 samples | 17,196 genes kept after QC filtering  |  
+2026-04-20 08:51:02,061 - INFO - ▶️ Processing cohort OV  |  
+2026-04-20 08:52:03,675 - INFO -   ✅ Processed full RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_OV/TCGA-OV.rnaseq_full_proc.csv  |  
+2026-04-20 08:52:14,845 - INFO -   ✅ Processed & filtered (QC) RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_OV/TCGA-OV.rnaseq_filt_proc.csv  |  
+2026-04-20 08:52:14,848 - INFO -   ▶▶▶ 429 samples | 18,081 genes kept after QC filtering  |  
+2026-04-20 08:52:14,862 - INFO - ▶️ Processing cohort KIRC  |  
+2026-04-20 08:53:32,328 - INFO -   ✅ Processed full RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_KIRC/TCGA-KIRC.rnaseq_full_proc.csv  |  
+2026-04-20 08:53:45,961 - INFO -   ✅ Processed & filtered (QC) RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_KIRC/TCGA-KIRC.rnaseq_filt_proc.csv  |  
+2026-04-20 08:53:45,964 - INFO -   ▶▶▶ 538 samples | 17,239 genes kept after QC filtering  |  
+2026-04-20 08:53:45,979 - INFO - ▶️ Processing cohort HNSC  |  
+2026-04-20 08:54:59,699 - INFO -   ✅ Processed full RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_HNSC/TCGA-HNSC.rnaseq_full_proc.csv  |  
+2026-04-20 08:55:11,780 - INFO -   ✅ Processed & filtered (QC) RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_HNSC/TCGA-HNSC.rnaseq_filt_proc.csv  |  
+2026-04-20 08:55:11,782 - INFO -   ▶▶▶ 522 samples | 16,266 genes kept after QC filtering  |  
+2026-04-20 08:55:11,800 - INFO - ▶️ Processing cohort LUAD  |  
+2026-04-20 08:56:26,500 - INFO -   ✅ Processed full RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_LUAD/TCGA-LUAD.rnaseq_full_proc.csv  |  
+2026-04-20 08:56:40,324 - INFO -   ✅ Processed & filtered (QC) RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_LUAD/TCGA-LUAD.rnaseq_filt_proc.csv  |  
+2026-04-20 08:56:40,327 - INFO -   ▶▶▶ 530 samples | 17,661 genes kept after QC filtering  |  
+2026-04-20 08:56:40,341 - INFO - ▶️ Processing cohort SARC  |  
+2026-04-20 08:57:17,696 - INFO -   ✅ Processed full RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_SARC/TCGA-SARC.rnaseq_full_proc.csv  |  
+2026-04-20 08:57:24,283 - INFO -   ✅ Processed & filtered (QC) RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_SARC/TCGA-SARC.rnaseq_filt_proc.csv  |  
+2026-04-20 08:57:24,286 - INFO -   ▶▶▶ 263 samples | 16,768 genes kept after QC filtering  |  
+2026-04-20 08:57:24,308 - INFO - ▶️ Processing cohort LUSC  |  
+2026-04-20 08:58:36,678 - INFO -   ✅ Processed full RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_LUSC/TCGA-LUSC.rnaseq_full_proc.csv  |  
+2026-04-20 08:58:49,919 - INFO -   ✅ Processed & filtered (QC) RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_LUSC/TCGA-LUSC.rnaseq_filt_proc.csv  |  
+2026-04-20 08:58:49,922 - INFO -   ▶▶▶ 501 samples | 17,745 genes kept after QC filtering  |  
+2026-04-20 08:58:49,936 - INFO - ▶️ Processing cohort SKCM  |  
+2026-04-20 08:59:58,058 - INFO -   ✅ Processed full RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_SKCM/TCGA-SKCM.rnaseq_full_proc.csv  |  
+2026-04-20 09:00:09,175 - INFO -   ✅ Processed & filtered (QC) RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_SKCM/TCGA-SKCM.rnaseq_filt_proc.csv  |  
+2026-04-20 09:00:09,177 - INFO -   ▶▶▶ 472 samples | 16,414 genes kept after QC filtering  |  
+2026-04-20 09:00:09,192 - INFO - ▶️ Processing cohort COAD  |  
+2026-04-20 09:01:16,127 - INFO -   ✅ Processed full RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_COAD/TCGA-COAD.rnaseq_full_proc.csv  |  
+2026-04-20 09:01:27,833 - INFO -   ✅ Processed & filtered (QC) RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_COAD/TCGA-COAD.rnaseq_filt_proc.csv  |  
+2026-04-20 09:01:27,837 - INFO -   ▶▶▶ 473 samples | 16,686 genes kept after QC filtering  |  
+2026-04-20 09:01:27,853 - INFO - ▶️ Processing cohort BLCA  |  
+2026-04-20 09:02:26,905 - INFO -   ✅ Processed full RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_BLCA/TCGA-BLCA.rnaseq_full_proc.csv  |  
+2026-04-20 09:02:37,405 - INFO -   ✅ Processed & filtered (QC) RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_BLCA/TCGA-BLCA.rnaseq_filt_proc.csv  |  
+2026-04-20 09:02:37,410 - INFO -   ▶▶▶ 409 samples | 17,063 genes kept after QC filtering  |  
+2026-04-20 09:02:37,424 - INFO - ▶️ Processing cohort PRAD  |  
+2026-04-20 09:03:49,784 - INFO -   ✅ Processed full RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_PRAD/TCGA-PRAD.rnaseq_full_proc.csv  |  
+2026-04-20 09:04:02,484 - INFO -   ✅ Processed & filtered (QC) RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_PRAD/TCGA-PRAD.rnaseq_filt_proc.csv  |  
+2026-04-20 09:04:02,488 - INFO -   ▶▶▶ 502 samples | 17,004 genes kept after QC filtering  |  
+2026-04-20 09:04:02,501 - INFO - ▶️ Processing cohort STAD  |  
+2026-04-20 09:05:04,678 - INFO -   ✅ Processed full RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_STAD/TCGA-STAD.rnaseq_full_proc.csv  |  
+2026-04-20 09:05:15,598 - INFO -   ✅ Processed & filtered (QC) RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_STAD/TCGA-STAD.rnaseq_filt_proc.csv  |  
+2026-04-20 09:05:15,602 - INFO -   ▶▶▶ 412 samples | 17,780 genes kept after QC filtering  |  
+2026-04-20 09:05:15,615 - INFO - ▶️ Processing cohort LIHC  |  
+2026-04-20 09:06:08,793 - INFO -   ✅ Processed full RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_LIHC/TCGA-LIHC.rnaseq_full_proc.csv  |  
+2026-04-20 09:06:17,184 - INFO -   ✅ Processed & filtered (QC) RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_LIHC/TCGA-LIHC.rnaseq_filt_proc.csv  |  
+2026-04-20 09:06:17,187 - INFO -   ▶▶▶ 374 samples | 15,530 genes kept after QC filtering  |  
+2026-04-20 09:06:17,212 - INFO - ▶️ Processing cohort KIRP  |  
+2026-04-20 09:06:59,677 - INFO -   ✅ Processed full RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_KIRP/TCGA-KIRP.rnaseq_full_proc.csv  |  
+2026-04-20 09:07:07,276 - INFO -   ✅ Processed & filtered (QC) RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_KIRP/TCGA-KIRP.rnaseq_filt_proc.csv  |  
+2026-04-20 09:07:07,279 - INFO -   ▶▶▶ 291 samples | 17,250 genes kept after QC filtering  |  
+2026-04-20 09:07:07,303 - INFO - ▶️ Processing cohort CESC  |  
+2026-04-20 09:07:51,859 - INFO -   ✅ Processed full RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_CESC/TCGA-CESC.rnaseq_full_proc.csv  |  
+2026-04-20 09:07:59,665 - INFO -   ✅ Processed & filtered (QC) RNAseq data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_CESC/TCGA-CESC.rnaseq_filt_proc.csv  |  
+2026-04-20 09:07:59,668 - INFO -   ▶▶▶ 306 samples | 16,872 genes kept after QC filtering  |  
+2026-04-20 09:07:59,672 - INFO - 
+▶️ Building pan-cancer (merged) matrices for RNAseq data…  |  
+2026-04-20 09:24:30,718 - INFO -   ✅ Merged RAW saved  |  
+2026-04-20 09:40:51,421 - INFO -   ✅ Merged logcpm saved  |  
+2026-04-20 09:44:10,310 - INFO -   ✅ Merged filt_logcpm saved  |  
+2026-04-20 09:44:14,743 - INFO -   ✅ Summary info for filt_logcpm saved  |  

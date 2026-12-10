@@ -1,0 +1,83 @@
+2026-04-14 09:23:58,956 - INFO - ▶ Processing cohort SARC  |  
+2026-04-14 09:23:58,975 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_SARC/TCGA-SARC.clinical_proc.csv  |  
+2026-04-14 09:23:58,997 - INFO - ▶ Processing cohort LUSC  |  
+2026-04-14 09:23:59,020 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_LUSC/TCGA-LUSC.clinical_proc.csv  |  
+2026-04-14 09:23:59,039 - INFO - ▶ Processing cohort SKCM  |  
+2026-04-14 09:23:59,053 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_SKCM/TCGA-SKCM.clinical_proc.csv  |  
+2026-04-14 09:23:59,075 - INFO - ▶ Processing cohort COAD  |  
+2026-04-14 09:23:59,096 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_COAD/TCGA-COAD.clinical_proc.csv  |  
+2026-04-14 09:23:59,114 - INFO - ▶ Processing cohort BLCA  |  
+2026-04-14 09:23:59,136 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_BLCA/TCGA-BLCA.clinical_proc.csv  |  
+2026-04-14 09:23:59,180 - INFO - ▶ Processing cohort PRAD  |  
+2026-04-14 09:23:59,230 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_PRAD/TCGA-PRAD.clinical_proc.csv  |  
+2026-04-14 09:23:59,263 - INFO - ▶ Processing cohort STAD  |  
+2026-04-14 09:23:59,288 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_STAD/TCGA-STAD.clinical_proc.csv  |  
+2026-04-14 09:23:59,309 - INFO - ▶ Processing cohort LIHC  |  
+2026-04-14 09:23:59,334 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_LIHC/TCGA-LIHC.clinical_proc.csv  |  
+2026-04-14 09:23:59,362 - INFO - ▶ Processing cohort KIRP  |  
+2026-04-14 09:23:59,382 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_KIRP/TCGA-KIRP.clinical_proc.csv  |  
+2026-04-14 09:23:59,412 - INFO - ▶ Processing cohort CESC  |  
+2026-04-14 09:23:59,439 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_CESC/TCGA-CESC.clinical_proc.csv  |  
+2026-04-14 09:23:59,783 - INFO -   - Survival info saved to /camel_nki_uu_mount/data/xena/processed/master_survival_info.csv  |  
+2026-04-14 09:25:46,531 - INFO - ▶ Processing cohort BRCA  |  
+2026-04-14 09:25:46,571 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_BRCA/TCGA-BRCA.clinical_proc.csv  |  
+2026-04-14 09:25:46,591 - INFO - ▶ Processing cohort OV  |  
+2026-04-14 09:25:46,615 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_OV/TCGA-OV.clinical_proc.csv  |  
+2026-04-14 09:25:46,641 - INFO - ▶ Processing cohort KIRC  |  
+2026-04-14 09:25:46,665 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_KIRC/TCGA-KIRC.clinical_proc.csv  |  
+2026-04-14 09:25:46,685 - INFO - ▶ Processing cohort HNSC  |  
+2026-04-14 09:25:46,708 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_HNSC/TCGA-HNSC.clinical_proc.csv  |  
+2026-04-14 09:25:46,731 - INFO - ▶ Processing cohort LUAD  |  
+2026-04-14 09:25:46,755 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_LUAD/TCGA-LUAD.clinical_proc.csv  |  
+2026-04-14 09:25:46,766 - INFO - ▶ Processing cohort SARC  |  
+2026-04-14 09:25:46,783 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_SARC/TCGA-SARC.clinical_proc.csv  |  
+2026-04-14 09:25:46,800 - INFO - ▶ Processing cohort LUSC  |  
+2026-04-14 09:25:46,822 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_LUSC/TCGA-LUSC.clinical_proc.csv  |  
+2026-04-14 09:25:46,836 - INFO - ▶ Processing cohort SKCM  |  
+2026-04-14 09:25:46,851 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_SKCM/TCGA-SKCM.clinical_proc.csv  |  
+2026-04-14 09:25:46,867 - INFO - ▶ Processing cohort COAD  |  
+2026-04-14 09:25:46,888 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_COAD/TCGA-COAD.clinical_proc.csv  |  
+2026-04-14 09:25:46,903 - INFO - ▶ Processing cohort BLCA  |  
+2026-04-14 09:25:46,923 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_BLCA/TCGA-BLCA.clinical_proc.csv  |  
+2026-04-14 09:25:46,940 - INFO - ▶ Processing cohort PRAD  |  
+2026-04-14 09:25:46,961 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_PRAD/TCGA-PRAD.clinical_proc.csv  |  
+2026-04-14 09:25:46,976 - INFO - ▶ Processing cohort STAD  |  
+2026-04-14 09:25:46,996 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_STAD/TCGA-STAD.clinical_proc.csv  |  
+2026-04-14 09:25:47,010 - INFO - ▶ Processing cohort LIHC  |  
+2026-04-14 09:25:47,029 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_LIHC/TCGA-LIHC.clinical_proc.csv  |  
+2026-04-14 09:25:47,042 - INFO - ▶ Processing cohort KIRP  |  
+2026-04-14 09:25:47,060 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_KIRP/TCGA-KIRP.clinical_proc.csv  |  
+2026-04-14 09:25:47,071 - INFO - ▶ Processing cohort CESC  |  
+2026-04-14 09:25:47,089 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_CESC/TCGA-CESC.clinical_proc.csv  |  
+2026-04-14 09:25:47,594 - INFO -   - Survival info saved to /camel_nki_uu_mount/data/xena/processed/master_survival_info.csv  |  
+2026-04-14 09:27:01,194 - INFO - ▶ Processing cohort BRCA  |  
+2026-04-14 09:27:01,233 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_BRCA/TCGA-BRCA.clinical_proc.csv  |  
+2026-04-14 09:27:01,249 - INFO - ▶ Processing cohort OV  |  
+2026-04-14 09:27:01,273 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_OV/TCGA-OV.clinical_proc.csv  |  
+2026-04-14 09:27:01,294 - INFO - ▶ Processing cohort KIRC  |  
+2026-04-14 09:27:01,317 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_KIRC/TCGA-KIRC.clinical_proc.csv  |  
+2026-04-14 09:27:01,334 - INFO - ▶ Processing cohort HNSC  |  
+2026-04-14 09:27:01,357 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_HNSC/TCGA-HNSC.clinical_proc.csv  |  
+2026-04-14 09:27:01,376 - INFO - ▶ Processing cohort LUAD  |  
+2026-04-14 09:27:01,400 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_LUAD/TCGA-LUAD.clinical_proc.csv  |  
+2026-04-14 09:27:01,411 - INFO - ▶ Processing cohort SARC  |  
+2026-04-14 09:27:01,428 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_SARC/TCGA-SARC.clinical_proc.csv  |  
+2026-04-14 09:27:01,445 - INFO - ▶ Processing cohort LUSC  |  
+2026-04-14 09:27:01,466 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_LUSC/TCGA-LUSC.clinical_proc.csv  |  
+2026-04-14 09:27:01,480 - INFO - ▶ Processing cohort SKCM  |  
+2026-04-14 09:27:01,495 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_SKCM/TCGA-SKCM.clinical_proc.csv  |  
+2026-04-14 09:27:01,511 - INFO - ▶ Processing cohort COAD  |  
+2026-04-14 09:27:01,532 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_COAD/TCGA-COAD.clinical_proc.csv  |  
+2026-04-14 09:27:01,547 - INFO - ▶ Processing cohort BLCA  |  
+2026-04-14 09:27:01,567 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_BLCA/TCGA-BLCA.clinical_proc.csv  |  
+2026-04-14 09:27:01,583 - INFO - ▶ Processing cohort PRAD  |  
+2026-04-14 09:27:01,605 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_PRAD/TCGA-PRAD.clinical_proc.csv  |  
+2026-04-14 09:27:01,619 - INFO - ▶ Processing cohort STAD  |  
+2026-04-14 09:27:01,641 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_STAD/TCGA-STAD.clinical_proc.csv  |  
+2026-04-14 09:27:01,654 - INFO - ▶ Processing cohort LIHC  |  
+2026-04-14 09:27:01,674 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_LIHC/TCGA-LIHC.clinical_proc.csv  |  
+2026-04-14 09:27:01,687 - INFO - ▶ Processing cohort KIRP  |  
+2026-04-14 09:27:01,705 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_KIRP/TCGA-KIRP.clinical_proc.csv  |  
+2026-04-14 09:27:01,717 - INFO - ▶ Processing cohort CESC  |  
+2026-04-14 09:27:01,735 - INFO -   - Processed clinical data saved to /camel_nki_uu_mount/data/xena/processed/TCGA_CESC/TCGA-CESC.clinical_proc.csv  |  
+2026-04-14 09:27:02,241 - INFO -   - Survival info saved to /camel_nki_uu_mount/data/xena/processed/master_survival_info.csv  |  

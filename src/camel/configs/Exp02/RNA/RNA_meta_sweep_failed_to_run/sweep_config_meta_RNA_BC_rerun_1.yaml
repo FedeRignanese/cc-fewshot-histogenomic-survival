@@ -1,0 +1,27 @@
+#sweep_config_meta_RNA_BC_rerun_1_k5-10.yaml
+# Rerun set 1/3 for BC (by_cohort) sweep.
+# Source: RNA_sweep_META_BC_MIX_wandb_export_2026-07-25T11_47_00_254_02_00.csv
+# Covers: k_steps_inn in {5, 10} x all outer/inner lrs -> 24 combos.
+# None of these combos have any "finished" run in the export (only failed/crashed) -
+# k_steps_inn=5 and k_steps_inn=10 never produced a successful run at all.
+method: grid
+metric:
+  name: val_metric
+  goal: maximize
+
+parameters:
+  task_sampling_mode:
+    values: ["by_cohort"]
+
+  batch_sizes:      # encoded as tring to allow for None value
+    values:
+      - "20:null"
+
+  k_steps_inn:
+    values: [5, 10]
+
+  optimizer__outer__lr:
+    values: [1e-3, 1e-4, 5e-5, 5e-4]
+
+  optimizer_inner__lr:
+    values: [1e-3, 5e-3, 1e-2]

@@ -1,0 +1,55 @@
+# Embedding extraction for the representation-level shift diagnostics.
+# Used by extract_embeddings.py (writes the embeddings) and domain_shift_representations.ipynb (reads them).
+
+paths:
+  camel_src: /camel_nki_uu_mount/CAMEL/src
+  mil_lab: /camel_nki_uu_mount/MIL-Lab
+  index: /camel_nki_uu_mount/data/full_slid_table_surv_class.csv
+  out_dir: /camel_nki_uu_mount/results/shift_diagnostics/representations/embeddings
+  results_root: /camel_nki_uu_mount/results/experiments/FixedCohorts   # {RES} below
+  # data for the model-independent "inputs" entry (raw RNA vector, mean-pooled CONCH features);
+  # if left empty they are taken from the run configs of the representations
+  rna_master: /mnt_md0_data/frignanese/CAMEL/03c_master_rnaseq_logcpm_filt.csv
+  wsi_paths: /camel_nki_uu_mount/data/wsi/04b_master_wsi_clin_metadata_NVMe.csv
+
+# Optional: override the data paths stored in the run configs (e.g. node-local copies)
+data_overrides:
+  # rna: {master_df: /mnt_md0_data/frignanese/CAMEL/03c_master_rnaseq_logcpm_filt.csv}
+  # wsi: {master_paths_df: /camel_nki_uu_mount/data/wsi/04b_master_wsi_clin_metadata_NVMe.csv}
+
+cohorts:
+  source: [TCGA-LIHC, TCGA-OV, TCGA-LUSC, TCGA-CESC, TCGA-KIRP, TCGA-STAD, TCGA-SARC, TCGA-SKCM, TCGA-COAD]
+  target: [TCGA-BLCA, TCGA-LUAD, TCGA-HNSC, TCGA-KIRC, TCGA-BRCA]
+  drop: [TCGA-PRAD]
+  max_per_cohort: null        # e.g. 60 for a quick test run (patients sampled per cohort)
+
+extraction:
+  pool: mean                  # pooling over patches for patch-level layers: mean | max
+  inputs: true                # also save model-independent inputs (raw RNA vector, mean-pooled CONCH features)
+
+# Layers per model type: aliases (rna_input, wsi_input, rna_hidden, rna_emb, wsi_patch, wsi_emb, fused,
+# head_hidden, risk), any module name (see the notebook's layer inspection), or "<module>:in".
+layers:
+  RNA_only: [rna_input, rna_hidden, rna_emb, head_hidden, risk]
+  WSI_only: [wsi_input, wsi_patch, wsi_emb, head_hidden, risk]
+  MM: [rna_emb, wsi_emb, fused, head_hidden, risk]
+  MM_Contrastive: [rna_emb, wsi_emb, fused, head_hidden, risk]
+
+# One entry per (model, strategy).
+#   PFL / MeL: run_dir = sweep run folder with configs/*_config.yaml and checkpoints/
+#              (or give config + checkpoint explicitly; checkpoint may be a .pt file or a folder)
+#   DL       : config of the same architecture + checkpoint: null  -> random initialisation with `seed`
+#   layers   : optional, overrides the per-model list above
+# CHECK = folder guessed from the run scripts; the script stops on a missing path.
+representations:
+  - {name: "RNA|DL",  model: RNA_only, strategy: direct,   checkpoint: null, seed: 0, config: "{RES}/RNA_only/survival/pretrain/Exp02/Exp02_base_RNA_best_pretrain_direct.yaml"}
+  - {name: "RNA|PFL", model: RNA_only, strategy: pretrain, run_dir: "{RES}/RNA_only/survival/pretrain/Exp02/sweep/vague-sweep-19"}
+  - {name: "RNA|MeL", model: RNA_only, strategy: meta,     run_dir: "{RES}/RNA_only/survival/meta/Exp02/sweep/absurd-sweep-1"}
+  - {name: "WSI|DL",  model: WSI_only, strategy: direct,   checkpoint: null, seed: 0, config: "{RES}/WSI_only/survival/pretrain/Exp02/Exp02_base_pretrain_direct.yaml"}
+  - {name: "WSI|PFL", model: WSI_only, strategy: pretrain, run_dir: "{RES}/WSI_only/survival/pretrain/Exp02/sweep/ethereal-sweep-5"}   # CHECK
+  - {name: "WSI|MeL", model: WSI_only, strategy: meta,     run_dir: "{RES}/WSI_only/survival/meta/Exp02/sweep/summer-sweep-4"}      # CHECK (MIX)
+  # by-cohort meta-learning (dark green in the plots): uncomment once the run folder is confirmed
+  # - {name: "WSI|MeL-BC", model: WSI_only, strategy: meta, run_dir: "{RES}/WSI_only/survival/meta/Exp02/sweep/smart-sweep-1"}   # CHECK
+  - {name: "MM|DL",   model: MM,       strategy: direct,   checkpoint: null, seed: 0, config: "{RES}/MM/survival/pretrain/Exp02/Exp02_MM_best_likely-sweep-3_config.yaml"}
+  - {name: "MM|PFL",  model: MM,       strategy: pretrain, run_dir: "{RES}/MM/survival/pretrain/Exp02/sweep/likely-sweep-3"}
+  - {name: "MM|MeL",  model: MM,       strategy: meta,     run_dir: "{RES}/MM/survival/meta/Exp02/sweep/zany-sweep-1"}

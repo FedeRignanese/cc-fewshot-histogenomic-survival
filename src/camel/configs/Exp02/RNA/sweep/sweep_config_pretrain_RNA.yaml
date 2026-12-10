@@ -1,0 +1,37 @@
+# sweep_config_pretrain.yaml
+method: random
+metric:
+  name: val_metric
+  goal: maximize
+
+parameters:
+  # Train params
+  lr:
+    values: [5e-4, 1e-4, 5e-5, 1e-5] # best elu: 1e-4
+  weight_decay:
+    values: [0.01]
+  batch_size_accum:
+    values: [50]  
+  
+  rna_encoder__activation: 
+    values: ["tanh"]
+  
+  rna_encoder__dropout: 
+    values: [0.3, 0.5, 0.7]
+
+    # RNA encoder
+  rna_encoder__layer_sizes: 
+    values: [
+      # [5000, 768],
+      # [5000, 2000, 768] 
+      [5000, 1024, 512],
+      [1024, 512, 256]
+      ]
+
+  # Suyrvival head (tuned on WSI survival model - pre-train)
+  surv_head__layer_sizes:
+    values: [
+      [200] 
+      ]
+  surv_head__activation:
+    values: ["tanh"] 

@@ -1,0 +1,111 @@
+cohorts:
+  all:
+  - TCGA-BRCA
+  - TCGA-OV
+  - TCGA-LUAD
+  - TCGA-KIRC
+  - TCGA-HNSC
+  - TCGA-BLCA
+  - TCGA-LUSC
+  - TCGA-SARC
+  - TCGA-SKCM
+  - TCGA-COAD
+  - TCGA-PRAD
+  - TCGA-STAD
+  - TCGA-KIRP
+  cohort_sampling_mode: round_robin
+  source:
+  - TCGA-LIHC
+  - TCGA-OV
+  - TCGA-LUSC
+  - TCGA-CESC
+  - TCGA-KIRP
+  - TCGA-STAD
+  - TCGA-SARC
+  - TCGA-SKCM
+  - TCGA-COAD
+  target: TCGA-BRCA
+  validation: []
+data:
+  rna:
+    master_df: /mnt_md0_data/frignanese/CAMEL/03c_master_rnaseq_logcpm_filt.csv
+  slid_index_path: /camel_nki_uu_mount/data/full_slid_table_surv_class.csv
+  wsi:
+    master_paths_df: /camel_nki_uu_mount/data/wsi/04b_master_wsi_clin_metadata_NVMe.csv
+experiment:
+  description: MM_Contrastive model, FIXED COHORTS evaluation with target TCGA-BRCA
+  logger_filepath: null
+  name: MM_Contrastive_target_TCGA-BRCA
+  seed: 333
+modalities:
+- wsi
+- rna
+models:
+  fusion: concat
+  rna_encoder:
+    activation: tanh
+    dropout: 0.3
+    layer_sizes:
+    - 1024
+    - 768
+    weight_init: xavier_normal
+  surv_head:
+    activation: tanh
+    dropout: 0.3
+    layer_sizes:
+    - 200
+    out_dim: 1
+    weight_init: xavier_normal
+  wsi_encoder:
+    _attn_dim: 384
+    _dropout: 0.3
+    _embed_dim: 768
+    _gate: true
+    _input_dim: 768
+    _num_fc_layers: 1
+    freeze_backbone: false
+    mil_pretrained: false
+    name: abmil.base.conch_v15
+    num_classes: 1
+task: survival
+train:
+  checkpoint:
+    save_every: 0
+  loss:
+    _type: cox_contr
+    lambda_cos: 0.1
+    margin: 0.3
+  meta:
+    batch_size_inn: null
+    batch_size_out: 20
+    early_stop_patience: 10
+    k_steps_inn: 3
+    min_delta: 0.0001
+    n_iterations_out: 1000
+    n_tasks_out: 10
+    optimizer:
+      inner:
+        betas:
+        - 0.9
+        - 0.999
+        lr: 0.005
+        lr_decay: 1.0
+        momentum: 0.0
+        name: sgd
+        weight_decay: 0.01
+      outer:
+        betas:
+        - 0.9
+        - 0.999
+        lr: 0.0005
+        lr_decay: 1.0
+        momentum: 0.0
+        name: adam
+        weight_decay: 0.0
+    task_sampling_mode: mixed
+    uncensored_ratio: 0.3
+    validate_every: 2
+  num_workers: 16
+  source_val_ratio: 0.15
+learning_method: meta
+

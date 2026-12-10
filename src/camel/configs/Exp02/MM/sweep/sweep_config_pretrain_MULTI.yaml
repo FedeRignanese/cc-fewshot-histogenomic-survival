@@ -1,0 +1,56 @@
+# sweep_config_pretrain_MULTI.yaml
+# ============================================================================
+# STAGE 1  —  multimodal ARCHITECTURE search (pre-train)
+# ----------------------------------------------------------------------------
+# Goal: pick the multimodal architecture (RNA encoder + WSI encoder choice +
+#       fusion + survival head) that maximises source-validation C-index.
+#       The winner is frozen and reused by stages 2 (non-contrastive) and
+#       3 (contrastive).
+#
+# Run with:  learning_method = pretrain   (mode = train)
+# Base exp config MUST set:  modalities: ['wsi', 'rna']   and   fusion: concat
+#
+# NOTE ON RNA FINAL DIM: every rna_encoder__layer_sizes candidate ends in 768
+#   to match the WSI encoder output (abmil.base.conch_v15 -> embed_dim 768).
+#   This keeps the SAME architecture usable by the contrastive variant, whose
+#   survcon_loss computes an ELEMENTWISE f_rna * f_wsi and therefore requires
+#   d_rna == d_wsi.
+
+method: random
+metric:
+  name: val_metric
+  goal: maximize
+
+parameters: 
+
+  #------------ RNA encoder
+  rna_encoder__layer_sizes: 
+    values: [
+      [768],                # 1 hidden, ~11.0M  — regularized baseline
+      [1024, 768],          # 2 hidden, ~15.4M  — recommended default
+      [5000, 768], 
+      [2048, 1024, 768]     # 3 hidden, ~32.2M  — deepest worth trying
+      ]
+  rna_encoder__dropout: 
+    values: [0.3, 0.5]
+
+  rna_encoder__activation: 
+    values: ["tanh"]
+
+  #------------ Suyrvival head (tuned on WSI survival model - pre-train)
+  surv_head__layer_sizes:
+    values: [
+      [200],
+      []        # linear head (no hidden layers)
+      ]
+  surv_head__activation:
+    values: ["tanh"] 
+
+  #------------------------------------- Hyperparams
+  # Train params
+  lr:
+    values: [1e-5, 5e-5, 1e-4, 5e-4] # best elu: 1e-4
+  weight_decay:
+    values: [0.01]
+  batch_size_accum:
+    values: [50] 

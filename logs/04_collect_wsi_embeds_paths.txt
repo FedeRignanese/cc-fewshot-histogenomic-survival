@@ -1,0 +1,68 @@
+2026-04-17 11:41:52,060 - INFO -   ✅ Full WSI paths df saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-17 11:41:52,061 - INFO - 
+wsi_paths_df shape: (6548, 5)  |  
+2026-04-17 11:41:52,070 - INFO - 
+N unique:
+patient_id    5904
+sample_id     5909
+slide_id      6548
+slide_uuid    6546
+slide_path    6548
+dtype: int64  |  
+2026-04-17 11:41:52,078 - INFO - N samples w.o. clinical & surv info removed form wsi_paths_df: 369/6548  |  
+2026-04-17 11:41:52,118 - INFO -   ✅ Full WSI metadata saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-17 11:47:07,684 - INFO -   ✅ Full WSI paths df saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-17 11:47:07,684 - INFO - 
+wsi_paths_df shape: (6548, 5)  |  
+2026-04-17 11:47:07,695 - INFO - 
+N unique:
+patient_id    5904
+sample_id     5909
+slide_id      6548
+slide_uuid    6546
+slide_path    6548
+dtype: int64  |  
+2026-04-17 11:47:07,704 - INFO - N samples w.o. clinical & surv info removed form wsi_paths_df: 369/6548  |  
+2026-04-17 11:47:07,745 - INFO -   ✅ Full WSI metadata saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-17 11:49:10,014 - INFO -   ✅ Full WSI paths df saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-17 11:49:10,015 - INFO - 
+wsi_paths_df shape: (6548, 5)  |  
+2026-04-17 11:49:10,024 - INFO - 
+N unique:
+patient_id    5904
+sample_id     5909
+slide_id      6548
+slide_uuid    6546
+slide_path    6548
+dtype: int64  |  
+2026-04-17 11:49:10,032 - INFO - N samples w.o. clinical & surv info removed from wsi_paths_df: 369/6548  |  
+2026-04-17 11:49:10,032 - INFO - N samples with clinical & surv info kept in 04b_master_wsi_clin_metadata: 6179/6548  |  
+2026-04-17 11:49:10,072 - INFO -   ✅ Full WSI metadata saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-17 11:51:33,144 - INFO -   ✅ Full WSI paths df saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-17 11:51:33,144 - INFO - 
+wsi_paths_df shape: (6548, 5)  |  
+2026-04-17 11:51:33,154 - INFO - 
+N unique:
+patient_id    5904
+sample_id     5909
+slide_id      6548
+slide_uuid    6546
+slide_path    6548
+dtype: int64  |  
+2026-04-17 11:51:33,163 - INFO - N samples w.o. clinical & surv info removed from wsi_paths_df: 369/6548  |  
+2026-04-17 11:51:33,163 - INFO - N samples with clinical & surv info kept in 04b_master_wsi_clin_metadata: 6179/6548  |  
+2026-04-17 11:51:33,222 - INFO -   ✅ Full WSI metadata saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-17 11:51:34,348 - INFO -   ✅ Full WSI paths df saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-17 11:51:34,348 - INFO - 
+wsi_paths_df shape: (6548, 5)  |  
+2026-04-17 11:51:34,359 - INFO - 
+N unique:
+patient_id    5904
+sample_id     5909
+slide_id      6548
+slide_uuid    6546
+slide_path    6548
+dtype: int64  |  
+2026-04-17 11:51:34,369 - INFO - N samples w.o. clinical & surv info removed from wsi_paths_df: 369/6548  |  
+2026-04-17 11:51:34,369 - INFO - N samples with clinical & surv info kept in 04b_master_wsi_clin_metadata: 6179/6548  |  
+2026-04-17 11:51:34,413 - INFO -   ✅ Full WSI metadata saved to /camel_nki_uu_mount/data/wsi  |  

@@ -1,0 +1,106 @@
+2026-04-20 09:27:28,213 - INFO -   ✅ Full WSI paths df saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-20 09:27:28,213 - INFO - 
+wsi_paths_df shape: (6548, 5)  |  
+2026-04-20 09:27:28,223 - INFO - 
+N unique:
+patient_id    5904
+sample_id     5909
+slide_id      6548
+slide_uuid    6546
+slide_path    6548
+dtype: int64  |  
+2026-04-20 09:27:28,233 - INFO - N samples w.o. clinical & surv info removed from wsi_paths_df: 369/6548  |  
+2026-04-20 09:27:28,233 - INFO - N samples with clinical & surv info kept in 04b_master_wsi_clin_metadata: 6179/6548  |  
+2026-04-20 09:27:28,289 - INFO -   ✅ Full WSI metadata saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-20 09:38:16,224 - INFO -   ✅ Full WSI paths df saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-20 09:38:16,224 - INFO - 
+wsi_paths_df shape: (6548, 5)  |  
+2026-04-20 09:38:16,234 - INFO - 
+N unique:
+patient_id    5904
+sample_id     5909
+slide_id      6548
+slide_uuid    6546
+slide_path    6548
+dtype: int64  |  
+2026-04-20 09:38:16,243 - INFO - N samples w.o. clinical & surv info removed from wsi_paths_df: 369/6548  |  
+2026-04-20 09:38:16,243 - INFO - N samples with clinical & surv info kept in 04b_master_wsi_clin_metadata: 6179/6548  |  
+2026-04-20 09:38:16,291 - INFO - 
+N unique:
+patient_id    5904
+sample_id     5909
+slide_id      6548
+slide_uuid    6546
+slide_path    6548
+dtype: int64  |  
+2026-04-20 09:38:16,291 - INFO -   ✅ Full WSI metadata saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-20 09:39:14,206 - INFO -   ✅ Full WSI paths df saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-20 09:39:14,206 - INFO - 
+wsi_paths_df shape: (6548, 5)  |  
+2026-04-20 09:39:14,215 - INFO - 
+N unique:
+patient_id    5904
+sample_id     5909
+slide_id      6548
+slide_uuid    6546
+slide_path    6548
+dtype: int64  |  
+2026-04-20 09:39:14,223 - INFO - N samples w.o. clinical & surv info removed from wsi_paths_df: 369/6548  |  
+2026-04-20 09:39:14,224 - INFO - N samples with clinical & surv info kept in 04b_master_wsi_clin_metadata: 6179/6548  |  
+2026-04-20 09:39:14,272 - INFO - 
+N unique:
+patient_id    5904
+sample_id     5909
+slide_id      6548
+slide_uuid    6546
+slide_path    6548
+dtype: int64  |  
+2026-04-20 09:39:14,272 - INFO -   ✅ Full WSI metadata saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-20 09:39:31,599 - INFO -   ✅ Full WSI paths df saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-20 09:39:31,599 - INFO - 
+wsi_paths_df shape: (6548, 5)  |  
+2026-04-20 09:39:31,610 - INFO - 
+N unique:
+patient_id    5904
+sample_id     5909
+slide_id      6548
+slide_uuid    6546
+slide_path    6548
+dtype: int64  |  
+2026-04-20 09:39:31,620 - INFO - N samples w.o. clinical & surv info removed from wsi_paths_df: 369/6548  |  
+2026-04-20 09:39:31,620 - INFO - N samples with clinical & surv info kept in 04b_master_wsi_clin_metadata: 6179/6548  |  
+2026-04-20 09:39:31,671 - INFO - 
+N unique:
+patient_id       5564
+sample_id        5564
+sample_id_wsi    5568
+slide_id         6179
+slide_uuid       6177
+slide_path       6179
+project_id         15
+dtype: int64  |  
+2026-04-20 09:39:31,672 - INFO -   ✅ Full WSI metadata saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-20 09:44:09,016 - INFO -   ✅ Full WSI paths df saved to /camel_nki_uu_mount/data/wsi  |  
+2026-04-20 09:44:09,016 - INFO - 
+wsi_paths_df shape: (6548, 5)  |  
+2026-04-20 09:44:09,027 - INFO - 
+N unique:
+patient_id    5904
+sample_id     5909
+slide_id      6548
+slide_uuid    6546
+slide_path    6548
+dtype: int64  |  
+2026-04-20 09:44:09,040 - INFO - N WSI slides w.o. clinical & surv info removed from wsi_paths_df: 369/6548  |  
+2026-04-20 09:44:09,040 - INFO - N WSI slides with clinical & surv info kept in 04b_master_wsi_clin_metadata: 6179/6548  |  
+2026-04-20 09:44:09,088 - INFO - 
+N unique:
+patient_id       5564
+sample_id        5564
+sample_id_wsi    5568
+slide_id         6179
+slide_uuid       6177
+slide_path       6179
+project_id         15
+dtype: int64  |  
+2026-04-20 09:44:09,089 - INFO -   ✅ Full WSI metadata saved to /camel_nki_uu_mount/data/wsi  |  

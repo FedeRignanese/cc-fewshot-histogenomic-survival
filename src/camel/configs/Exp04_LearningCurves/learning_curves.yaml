@@ -1,0 +1,87 @@
+# ============================================================================
+# Learning curves on the target cohort: C-index vs number of labelled target patients
+# (episode size) and censoring (uncensored ratio of the episode), for every
+# modality x training strategy x adaptation method.
+#
+#   PYTHONPATH=src:/camel_nki_uu_mount/MIL-Lab python src/learning_curves.py run     --grid src/camel/configs/Exp05/learning_curves.yaml
+#   PYTHONPATH=src                              python src/learning_curves.py collect --grid src/camel/configs/Exp05/learning_curves.yaml
+#
+# Everything not listed here comes unchanged from the model config + adapt_config (Exp04 setup).
+# Only adaptation.protocol_params.fixed_split.{episode_size, uncensored_ratio} vary between cells.
+# ============================================================================
+
+output_dir: /camel_nki_uu_mount/results/experiments/FixedCohorts/learning_curves/Exp05_LearningCurves
+# Adaptation recipes: one file per modality (they differ only in the `meta` block, = the inner loop of that
+# modality's MeL checkpoint). Lookup: runs.<model>.<strategy>.adapt_config > adapt_configs.<model> > adapt_config.
+# The run stops if the meta block or the contrastive loss does not match the checkpoint's training config.
+adapt_configs:
+  RNA_only:       /camel_nki_uu_mount/CAMEL/src/camel/configs/Exp04/Exp04_adapt_methods_RNA.yaml   # meta: K = 3, SGD 1e-3 (absurd-sweep-1)
+  WSI_only:       /camel_nki_uu_mount/CAMEL/src/camel/configs/Exp04/Exp04_adapt_methods_WSI.yaml   # meta: K = 5, SGD 5e-3 (summer-sweep-4)
+  MM:             /camel_nki_uu_mount/CAMEL/src/camel/configs/Exp04/Exp04_adapt_methods.yaml       # meta: K = 3, SGD 5e-3 (scarlet-sweep-1)
+  MM_Contrastive: /camel_nki_uu_mount/CAMEL/src/camel/configs/Exp04/Exp04_adapt_methods.yaml       # meta: K = 3, SGD 5e-3 (good-sweep-4)
+adapt_config: null              # fallback for models not listed above
+task: survival
+
+# Same seed for every run -> same target train/test split per rep (seed + r) and same episodes
+# for every model / strategy / adaptation method at a given (n, censoring).
+seed: 333
+
+# Protocol shared by all cells (same as Exp04)
+protocol:
+  test_ratio: 0.20
+  reps: 5            # target splits (seed, seed+1, ...)
+  n_episodes: 10     # episodes per split (n = all: 1 episode, all episodes would be identical)
+
+adapt_methods: [meta]          # any of: full head lp_ft llrd lora meta
+
+targets: [TCGA-BRCA, TCGA-LUAD, TCGA-KIRC, TCGA-HNSC, TCGA-BLCA]
+
+# Number of labelled target patients per episode. `all` = the whole target train split (~80% of the cohort).
+episode_sizes: [8, 32, 128] # [8, 16, 32, 64, 128] #, all]
+
+# Fraction of uncensored patients (event = 1) in each episode; censoring = 1 - ratio.
+# `natural` = the target cohort's own event rate (stratified sampling, so every episode has >= 1 event).
+# Cells that the train split cannot satisfy (too few events / censored patients) are recorded as infeasible.
+uncensored_ratios: [0.3] # [natural, 0.1, 0.3, 0.5, 0.7]
+
+# Extra dot-notation overrides applied to every run (after adapt_config), e.g. to speed up the bootstrap:
+config_overrides: 
+  train.num_workers: 2
+#  adaptation.bootstrap.enabled: false
+#  adaptation.bootstrap.levels: [slide]
+
+# ----------------------------------------------------------------------------
+# Model x strategy -> base config (+ checkpoint dir of the source-trained model).
+# direct = random init (no checkpoint). Entries with checkpoint_dir: null for
+# pretrain / meta / pretrain_meta are skipped with a warning.
+# ----------------------------------------------------------------------------
+runs:
+
+  RNA_only:
+    direct:        {config: /camel_nki_uu_mount/CAMEL/src/camel/configs/Exp04/Exp04_RNA_pretrain_direct.yaml}
+    pretrain:      {config: /camel_nki_uu_mount/CAMEL/src/camel/configs/Exp04/Exp04_RNA_pretrain_direct.yaml,
+                    checkpoint_dir: /camel_nki_uu_mount/results/experiments/FixedCohorts/RNA_only/survival/pretrain/Exp02/sweep/vague-sweep-19/checkpoints}
+    meta:          {config: /camel_nki_uu_mount/CAMEL/src/camel/configs/Exp04/Exp04_RNA_metaMIX_absurd-sweep-1_config.yaml,
+                    checkpoint_dir: /camel_nki_uu_mount/results/experiments/FixedCohorts/RNA_only/survival/meta/Exp02/sweep/absurd-sweep-1/checkpoints}
+
+  WSI_only:
+    direct:        {config: /camel_nki_uu_mount/CAMEL/src/camel/configs/Exp04/Exp04_WSI_pretrain_direct.yaml}
+    pretrain:      {config: /camel_nki_uu_mount/CAMEL/src/camel/configs/Exp04/Exp04_WSI_pretrain_direct.yaml,
+                    checkpoint_dir: /camel_nki_uu_mount/results/experiments/FixedCohorts/WSI_only/survival/pretrain/Exp02/sweep/ethereal-sweep-5/checkpoints}
+    meta:          {config: /camel_nki_uu_mount/CAMEL/src/camel/configs/Exp04/Exp04_WSI_metaMIX_summer-sweep-4.yaml,
+                    checkpoint_dir: /camel_nki_uu_mount/results/experiments/FixedCohorts/WSI_only/survival/meta/Exp02/sweep/summer-sweep-4/checkpoints}
+  
+  MM:
+    direct:        {config: /camel_nki_uu_mount/CAMEL/src/camel/configs/Exp04/Exp04_MM_best_pretrain_likely-sweep-3_config.yaml}
+    pretrain:      {config: /camel_nki_uu_mount/CAMEL/src/camel/configs/Exp04/Exp04_MM_best_pretrain_likely-sweep-3_config.yaml,
+                    checkpoint_dir: /camel_nki_uu_mount/results/experiments/FixedCohorts/MM/survival/pretrain/Exp02/sweep/likely-sweep-3/checkpoints}
+    meta:          {config: /camel_nki_uu_mount/CAMEL/src/camel/configs/Exp04/Exp04_MM_best_metaMIX_scarlet-sweep-1_K3.yaml,
+                    checkpoint_dir: /camel_nki_uu_mount/results/experiments/FixedCohorts/MM/survival/meta/Exp02/sweep/scarlet-sweep-1/checkpoints}
+
+  
+  MM_Contrastive:                # loss from the configs: glad-sweep-2 lambda_cos 0.1 / margin 0.0, good-sweep-4 0.1 / 0.3
+    direct:        {config: /camel_nki_uu_mount/CAMEL/src/camel/configs/Exp04/Exp04_MMcon_best_pretrain_glad-sweep-2.yaml}
+    pretrain:      {config: /camel_nki_uu_mount/CAMEL/src/camel/configs/Exp04/Exp04_MMcon_best_pretrain_glad-sweep-2.yaml,
+                    checkpoint_dir: /camel_nki_uu_mount/results/experiments/FixedCohorts/MM_Contrastive/survival/pretrain/Exp02/sweep/glad-sweep-2/checkpoints}
+    meta:          {config: /camel_nki_uu_mount/CAMEL/src/camel/configs/Exp04/Exp04_MMcon_best_metaMIX_good-sweep-4.yaml,
+                    checkpoint_dir: /camel_nki_uu_mount/results/experiments/FixedCohorts/MM_Contrastive/survival/meta/Exp02/sweep/good-sweep-4/checkpoints}

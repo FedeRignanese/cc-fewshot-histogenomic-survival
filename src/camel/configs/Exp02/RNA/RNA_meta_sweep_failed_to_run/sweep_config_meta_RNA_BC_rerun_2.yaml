@@ -1,0 +1,29 @@
+#sweep_config_meta_RNA_BC_rerun_2_k3_lr5e-4.yaml
+# Rerun set 2/3 for BC (by_cohort) sweep.
+# Source: RNA_sweep_META_BC_MIX_wandb_export_2026-07-25T11_47_00_254_02_00.csv
+# Covers: k_steps_inn=3, optimizer__outer__lr=5e-4 x all inner lrs -> 3 combos.
+# Runs ethereal-sweep-10/royal-sweep-7/graceful-sweep-6 (inner=1e-3),
+# sage-sweep-5/expert-sweep-11/graceful-sweep-8 (inner=5e-3),
+# vocal-sweep-4/smooth-sweep-9/chocolate-sweep-12 (inner=1e-2) all failed/crashed,
+# none finished.
+method: grid
+metric:
+  name: val_metric
+  goal: maximize
+
+parameters:
+  task_sampling_mode:
+    values: ["by_cohort"]
+
+  batch_sizes:      # encoded as tring to allow for None value
+    values:
+      - "20:null"
+
+  k_steps_inn:
+    values: [3]
+
+  optimizer__outer__lr:
+    values: [5e-4]
+
+  optimizer_inner__lr:
+    values: [1e-3, 5e-3, 1e-2]

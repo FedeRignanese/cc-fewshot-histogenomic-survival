@@ -1,0 +1,31 @@
+# ---- Python --------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+
+# ---- Jupyter -------------------------------------------------------------
+.ipynb_checkpoints/
+
+# ---- OS / editors --------------------------------------------------------
+.DS_Store
+.vscode/
+.idea/
+
+# ---- Experiment tracking and outputs (live outside the repo) -------------
+wandb/
+myexperiments/
+debug_outputs/
+slurm_outputs/
+*.log
+*.pkl
+*.pt
+*.ckpt
+git_diff.txt
+scripts/run_experiments/survival/run/manifests/
+
+# ---- Audit and release ----------------------------------------------------
+audit_*.txt
+release/
+/data/

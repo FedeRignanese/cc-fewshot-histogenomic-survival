@@ -1,0 +1,171 @@
+# ============================================================================
+# CAMEL Base Experiment Configuration: Version Fixed Cohorts (VFC) : base.yaml 
+# ============================================================================
+
+# Experiment metadata
+experiment:
+  name: "base"
+  seed: 333
+  logger_filepath: null  # Will be set automatically by experiment runner
+  description: "experiment description"
+
+# Data paths and preprocessing
+data:
+  slid_index_path: /camel_nki_uu_mount/data/full_slid_table_surv_class.csv                        # Path to master index file of matched slide_id-rna_sample_id for all patients with all modalities
+  # clinical:
+  #   raw: /camel_nki_uu_mount/data/xena/processed/02a_master_clinical_raw.csv
+  #   proc: /camel_nki_uu_mount/data/xena/processed/02c_master_clinical_proc_final.csv
+  # survival:
+  #   master_df: /camel_nki_uu_mount/data/xena/processed/master_survival_info.csv
+  # # RNA-seq data configuration
+  rna:
+    #master_df: /camel_nki_uu_mount/data/xena/processed/03c_master_rnaseq_logcpm_filt.csv
+    master_df: /mnt_md0_data/frignanese/CAMEL/03c_master_rnaseq_logcpm_filt.csv
+  #   normalization: "log2cpm"  # for logging purposes
+  #   feature_selection: null   # for logging purposes
+  # # Whole Slide Image (WSI) data configuration
+  wsi:
+    # master_paths_df: /camel_nki_uu_mount/data/wsi/04b_master_wsi_clin_metadata.csv
+    master_paths_df: /camel_nki_uu_mount/data/wsi/04b_master_wsi_clin_metadata_NVMe.csv
+  #   # wsi_embeds_dir: /camel_nki_uu_mount/data/wsi/embeds/titan/BRCA_OV_KIRC_HNSC_LUAD/20x_512px_0px_overlap/features_conch_v15
+  #   wsi_embeds_dir: /mnt_md0_data/frignanese/CAMEL/wsi_embeddings
+  #   _patch_size: 512
+  #   _magnification: 20x
+  #   _feature_extractor: conchv1.5 (by trident)  # or "ctranspath", "uni", etc.
+  # Path to directory to save precomputed target episodes for fair evaluation with different models within same target cohort
+  # precomp_target_episodes_dir: /camel_nki_uu_mount/data/target_episodes
+
+
+cohorts:
+  all: ["TCGA-BRCA", "TCGA-OV", "TCGA-LUAD", "TCGA-KIRC", "TCGA-HNSC", "TCGA-BLCA", "TCGA-LUSC", "TCGA-SARC", "TCGA-SKCM", "TCGA-COAD", "TCGA-PRAD", "TCGA-STAD", "TCGA-KIRP",] #"TCGA-CESC", "TCGA-LIHC"]   # for generate_target_episodes and config generation
+  source: ["TCGA-LIHC", "TCGA-OV", "TCGA-LUSC","TCGA-CESC", "TCGA-KIRP", "TCGA-STAD", "TCGA-SARC", "TCGA-SKCM", "TCGA-COAD"] # Not used: PRAD (98% censored)
+  validation: []
+  target: null      # Chosen: ["TCGA-BLCA", "TCGA-LUAD", "TCGA-HNSC", "TCGA-KIRC", "TCGA-BRCA"]
+
+  cohort_sampling_mode: "round_robin"   # or "random"
+  
+
+modalities: []    # wsi, rna, or ['wsi', 'rna']
+
+models:
+  
+  wsi_encoder: 
+    name: abmil.base.conch_v15      # abmil not pre-trained 
+    _input_dim: 768
+    num_classes: 1                  # keep for compatibility, not used 
+    mil_pretrained: False
+    freeze_backbone: False          
+    # modify base.yaml of corresponding model from Mil_lab
+    _gate: True
+    _embed_dim: 768   # = output_dim
+    _attn_dim: 384
+    _num_fc_layers: 1
+    _dropout: 0.3
+  
+  surv_head:
+    layer_sizes: [200]          
+    out_dim: 1                # Single output for risk score
+    activation: tanh
+    dropout: 0.3
+    weight_init: xavier_normal
+  
+  # Fusion mechanism
+  fusion: concat
+
+# ------------------------------------------------------------------------------------------------------------------------------------
+
+
+train:
+  source_val_ratio: 0.15
+  
+  # ========== Meta-learning (Reptile) parameters ==========
+  meta:  
+    # Outer loop                                                                                                                                   # MMOSurv
+    n_iterations_out: 1000                 # number of outer meta-training iterations (parameter update steps)                                     # 100 (train_iters)  
+    n_tasks_out: 10                        # number of tasks (episodes), per outer iteration, sampled and used for inner adaptation                # 10 (train_batch_n)        [3, 5, 10]
+    
+    # Inner loop params 
+    k_steps_inn: 5                         # number of inner gradient steps per task                                                                 [5, 10, 20]           
+    
+    task_sampling_mode: "by_cohort"        # "by_cohort" (only sample patients from one cohort per episode) or "mixed" (sample patients from all source cohorts for each episode)
+    batch_size_out: 20                     # dimension (number of patients) of each task (episode)                                                  # [50, 100, 200, 400, 800]
+    batch_size_inn: null                   # batch size for inner-loop optimization. If None, use all batch_size sampled patients (1 step = 1 epoch)
+    uncensored_ratio: 0.3                  # Censoring ratio in each episode. If None, random sampling (more or less natural cohort-specific censoring ratio)
+
+    # Optimization
+    optimizer:
+      outer: 
+        name: 'adam'
+        lr: 5e-5                # epsilon for outer update, outer-loop step size (i.e. outer learning rate if updating θ with optimizer)              # 1e-4 (train_outer_lr),    [5e-3, 1e-3, 5e-4, 1e-4, 5e-5]
+        weight_decay: 0.0
+        momentum: 0.0
+        betas: [0.9, 0.999]
+        lr_decay: 1.0           # Layer-Wise LR decay; if 1.0, no decay
+      inner: 
+        name: 'sgd'
+        lr: 1e-2               # learning rate for inner-loop optimization                                                                           [1e-1, 5e-2, 1e-2, 5e-3, 1e-3]
+        weight_decay: 0.01
+        momentum: 0.0
+        betas: [0.9, 0.999]     # [0.9, 0.999] 
+        lr_decay: 1.0           # Layer-Wise LR decay; if 1.0, no decay
+
+    # Validation and early stopping
+    validate_every: 2
+    # early_stop_metric: 'val_cindex'   # dummy (only possible validation metric implemented for meta-learning))                    
+    early_stop_patience: 10             # less conservative 
+    min_delta: 0.0001
+
+  # ========== Common parameters ==========
+  num_workers: 16
+  # Loss function
+  loss:
+    _type: null                             # cox, contr_cox or classification
+    # contrastive loss params
+    margin: 0.0                           # hinge margin for the cosine term
+    lambda_cos: 0.0                       # weight on the cosine term
+
+  # Checkpointing
+  checkpoint:
+    save_every: 0                       # Save checkpoint every N iterations/epochs. Values: < 0 -> disabled |
+                                        #                                                    = 0 -> save only final checkpoint (w.o. ES) or every improvement (w. ES)  
+                                        #                                                    > 0 -> save every N iterations/epochs
+
+
+adaptation:
+  # ----------------------------
+  # What experiment is being run?
+  # ----------------------------
+  protocol: fixed_split                 # fixed_split (train/test split -> sample few-shot episode from train) vs episodic (sample episode -> support/query split)
+  # method: finetune                    # finetune (standard supervised for n epochs) vs meta (k steps, i.e. k full sgd pass = epochs)
+
+  reps: 5                     
+
+  protocol_params:
+    fixed_split:
+      # Episodes used for adaptation (meta-learning and pre-training) and for training (direct learning trains on them and test on test set)
+      test_ratio: 0.20
+      n_episodes: 10
+      episode_size: 20
+      uncensored_ratio: 0.3            # null = natural cohort ratio
+
+  # ----------------------------
+  # Adaptation method: META (K-step SGD) - only for meta-learning adaptation
+  # ----------------------------
+  adapt_method_params:
+    
+    meta:
+    # uses inner_task_train params
+      steps: 5
+      optimizer: 
+        name: sgd
+        lr: 1e-2    
+        weight_decay: 0.01
+        # Layer-Wise LR decay; if 1.0, no decay
+        lr_decay: 1.0
+
+  bootstrap:                  # paired bootstrap CI of Δ = C_adapted − C_base
+    enabled: true
+    n_boot: 500
+    alpha: 0.05
+    seed: 333
+    levels: [slide, patient]

@@ -1,0 +1,28 @@
+# sweep_config_meta_MULTI_MIX.yaml
+# ============================================================================
+# STAGE 1  —  multimodal ARCHITECTURE search (pre-train)
+# ----------------------------------------------------------------------------
+# Goal: sweep meta-learning hyperparms using best architecture from pre-train
+
+method: grid
+metric:
+  name: val_metric
+  goal: maximize
+
+parameters: 
+
+  task_sampling_mode:
+    values: ["mixed"]
+
+  batch_sizes:      # encoded as tring to allow for None value
+    values:
+      - "20:null"
+
+  k_steps_inn: 
+    values: [3, 5, 10] # [3, 5, 10]
+  
+  optimizer__outer__lr: 
+    values: [5e-4, 1e-4, 5e-5, 1e-5]
+
+  optimizer_inner__lr:
+    values: [5e-3, 1e-3, 5e-4, 1e-4]

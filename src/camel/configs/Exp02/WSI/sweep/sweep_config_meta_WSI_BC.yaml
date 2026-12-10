@@ -1,0 +1,30 @@
+
+#sweep_config_meta.yaml
+method: grid          # or 'random' or 'bayes'
+metric:
+  name: val_metric   # what to optimise (for bayes/random search)
+  goal: maximize
+
+parameters:
+  task_sampling_mode:
+    values: ["by_cohort"]
+
+  batch_sizes:      # encoded as tring to allow for None value
+    values:
+      - "20:null"
+      - "60:null"
+      - "150:null"
+      - "300:null"
+      - "60:20"
+      - "150:50"
+      - "300:100"
+
+  k_steps_inn: 
+    values: [5] # [3, 5, 10]
+  
+  optimizer__outer__lr: 
+    values: [5e-5] #[1e-3, 5e-4, 1e-4, 5e-5]
+
+  optimizer_inner__lr:
+    values: [1e-2]
+

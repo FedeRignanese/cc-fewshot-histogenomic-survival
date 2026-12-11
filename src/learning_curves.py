@@ -22,14 +22,14 @@ Nothing new is implemented for training or evaluation. Per (model, strategy, tar
 Usage
 -----
     # all runs in the grid file (cells already done are skipped -> safe to resume)
-    PYTHONPATH=src:/camel_nki_uu_mount/MIL-Lab python src/learning_curves.py run --grid src/camel/configs/Exp05/learning_curves.yaml
+    PYTHONPATH=src:/camel_nki_uu_mount/MIL-Lab python src/learning_curves.py run --grid src/camel/configs/Exp04_LearningCurves/learning_curves_full.yaml
 
     # split over SLURM jobs, e.g. one job per model / strategy
     ... run --grid ... --models WSI_only --strategies pretrain meta
 
     # parallel SLURM array tasks: add --no_collect, then rebuild the tables once at the end
     # rebuild the tables only (no torch needed)
-    PYTHONPATH=src python src/learning_curves.py collect --grid src/camel/configs/Exp05/learning_curves.yaml
+    PYTHONPATH=src python src/learning_curves.py collect --grid src/camel/configs/Exp04_LearningCurves/learning_curves_full.yaml
 
 Output
 ------

@@ -18,7 +18,7 @@
 # Few-shot learning curves on the target cohorts (src/learning_curves.py)
 #   C-index vs number of labelled target patients x censoring, for every
 #   model x training strategy in COMBOS and every target in TARGETS_ALL. Grid, checkpoints and
-#   protocol are in src/camel/configs/Exp04_LearningCurves/learning_curves.yaml.
+#   protocol are in src/camel/configs/Exp04_LearningCurves/learning_curves_{full,meta}.yaml (LC_GRID=full|meta).
 #
 # Ways to submit:
 #   1) recommended: bash submit_learning_curves.sh   (array + dependent collect job)
@@ -51,27 +51,26 @@ set -Eeuo pipefail
 # =============================================================================
 
 SRC=/camel_nki_uu_mount/CAMEL/src
-GRID="$SRC/camel/configs/Exp04_LearningCurves/learning_curves.yaml"     # grid, checkpoints, protocol, output_dir
+# Grid file: LC_GRID=full -> full fine-tuning, n in {8,...,128} x rho in {natural, 0.1, 0.3, 0.5, 0.7} (Fig. 2)
+#            LC_GRID=meta -> K-step adaptation, n in {8, 32, 128} x rho = 0.3 (Fig. 2a, Table 7)
+# Both grids write to the same output_dir; finished cells are skipped, so runs can be resumed.
+LC_GRID="${LC_GRID:-full}"
+GRID="$SRC/camel/configs/Exp04_LearningCurves/learning_curves_${LC_GRID}.yaml"     # grid, checkpoints, protocol, output_dir
 
 LC_MODE="${LC_MODE:-run}"                                 # run | collect | list
 MAX_ATTEMPTS="${MAX_ATTEMPTS:-3}"                         # python processes per task (fresh process per retry)
 
 # model | training strategy  (must exist under `runs:` in the grid file, with config + checkpoint)
-# MM_Contrastive is left out of this round: uncomment the three lines to include it (array 0-44).
-COMBOS=(
-  # "WSI_only|direct"
-  "WSI_only|pretrain"
-  "WSI_only|meta"
-  # "RNA_only|direct"
-  "RNA_only|pretrain"
-  "RNA_only|meta"
-  # "MM|direct"
-  "MM|pretrain"
-  "MM|meta"
-  # "MM_Contrastive|direct"
-  # "MM_Contrastive|pretrain"
-  # "MM_Contrastive|meta"
-)
+# Fig. 2 shows RNA, WSI and MM; DL has no K-step protocol (K-step reuses the Reptile inner loop of PFL / MeL models).
+case "$LC_GRID" in
+  full) COMBOS=("WSI_only|direct" "WSI_only|pretrain" "WSI_only|meta"
+                "RNA_only|direct" "RNA_only|pretrain" "RNA_only|meta"
+                "MM|direct"       "MM|pretrain"       "MM|meta") ;;
+  meta) COMBOS=("WSI_only|pretrain" "WSI_only|meta"
+                "RNA_only|pretrain" "RNA_only|meta"
+                "MM|pretrain"       "MM|meta") ;;
+  *)    echo "LC_GRID must be 'full' or 'meta' (got '$LC_GRID')" >&2; exit 2 ;;
+esac
 
 # Target cohorts, one array task per (combo, target). Must be listed under `targets:` in the grid file.
 TARGETS_ALL=("TCGA-BRCA" "TCGA-LUAD" "TCGA-KIRC" "TCGA-HNSC" "TCGA-BLCA")

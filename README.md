@@ -91,6 +91,16 @@ Pipeline: `00_xena_download.py` → `01_move_wsi_svs.py` → `02_process_clinica
 TRIDENT feature extraction → `04_collect_wsi_embeds_paths.py` → `05_match_modalities.py`
 (output: one table of patients with both modalities and valid survival data).
 
+### Patient-level splits
+
+`splits/` lists, as TCGA patient barcodes, every patient included (`cohort_patients.csv`), the source
+train/validation split (`source_split.csv`), the five target train/test splits (`target_splits.csv`) and every
+support set (`support_sets.csv`: n = 20, ρ = 0.3, and both learning-curve grids). They are generated with the
+seeds and sampling code of the experiments by `scripts/export_splits.py`, which also checks them against the
+patient IDs stored by each run; `hashes.csv` matches the `split_hash` / `episodes_hash` columns of the
+learning-curve tables. Survival times and events are not included: obtain them from UCSC Xena.
+To regenerate and verify them: `sbatch scripts/export_splits.sh` (CPU only, a few minutes).
+
 ### Paths
 
 Configs and scripts use the two container mount points of our cluster:
@@ -177,12 +187,24 @@ python src/main_wandb.py --project_name Exp04b --run_mode test --task survival \
 
 DL: `--learning_method direct --run_mode train_test` without `--checkpoint_dir`.
 
-**3. Learning curves.** Full fine-tuning for n ∈ {8, 16, 32, 64, 128} and ρ ∈ {natural, 0.1, 0.3, 0.5, 0.7};
-K-step for n ∈ {8, 32, 128}, ρ = 0.3. Cells already computed are skipped, so runs can be resumed.
+**3. Learning curves (Fig. 2, Table 7).** RNA, WSI and MM models, same target splits as step 2. Two grids:
+`learning_curves_full.yaml` (Full fine-tuning; DL, PFL, MeL; n ∈ {8, 16, 32, 64, 128} × ρ ∈ {natural, 0.1, 0.3,
+0.5, 0.7}) and `learning_curves_meta.yaml` (K-step; PFL, MeL; n ∈ {8, 32, 128}, ρ = 0.3), both in
+`src/camel/configs/Exp04_LearningCurves/`. Cells already computed are skipped, so runs can be resumed. On SLURM:
 
 ```bash
-python src/learning_curves.py run --grid src/camel/configs/Exp05/learning_curves.yaml                # Full
-python src/learning_curves.py run --grid src/camel/configs/Exp04_LearningCurves/learning_curves.yaml # K-step
+LC_GRID=full bash scripts/run_experiments/survival/learning_curves/submit_learning_curves.sh   # Full
+LC_GRID=meta bash scripts/run_experiments/survival/learning_curves/submit_learning_curves.sh   # K-step
+LC_MODE=collect sbatch scripts/run_experiments/survival/learning_curves/run_learning_curves.sh  # tables
+```
+
+Without SLURM (one model × strategy × target; omit the filters to run the whole grid):
+
+```bash
+G=src/camel/configs/Exp04_LearningCurves
+python src/learning_curves.py run --grid $G/learning_curves_full.yaml --models MM --strategies pretrain --targets TCGA-BRCA
+python src/learning_curves.py run --grid $G/learning_curves_meta.yaml --models MM --strategies pretrain --targets TCGA-BRCA
+python src/learning_curves.py collect --grid $G/learning_curves_full.yaml      # tables for both grids (shared output_dir)
 ```
 
 **4. Transferability diagnostics.** `scripts/extract_shift_embeds.sh` extracts patient-level embeddings of every

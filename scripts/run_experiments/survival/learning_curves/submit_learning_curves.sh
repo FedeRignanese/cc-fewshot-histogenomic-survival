@@ -6,6 +6,7 @@
 # QOS submit limit, QOSMaxSubmitJobPerUserLimit). Safe to re-run at any time: finished and queued tasks
 # are left out, so nothing is submitted twice.
 #
+#   LC_GRID=full bash submit_learning_curves.sh      # full fine-tuning grid (default); LC_GRID=meta: K-step grid
 #   bash submit_learning_curves.sh                   # submit every task that still has work
 #   MAX_SUBMIT=10 bash submit_learning_curves.sh     # at most 10 array tasks per batch (QOS limit)
 #   DRY=1 bash submit_learning_curves.sh             # only show what would be submitted
@@ -19,7 +20,7 @@
 # and runs this script again -> it submits whatever is still missing (also the tasks held back by
 # MAX_SUBMIT) plus a new lc_resume job. When nothing is left it submits the collect job (tables).
 # At most MAX_ROUNDS batches (default 8), so cells that fail every time cannot loop forever.
-#   stop the chain:      scancel -u $USER -n lc_resume
+#   stop the chain:      scancel -u $USER -n lc_resume_full   (or lc_resume_meta)
 #   resume-job logs:     /storage/DSH/projects/camel_nki_uu/slurm_outputs/lc_resume-<jobid>.out
 #
 # Rebuild the tables any time with:
@@ -29,11 +30,14 @@ SELF=/storage/DSH/projects/camel_nki_uu/CAMEL/scripts/run_experiments/survival/l
 cd /storage/DSH/projects/camel_nki_uu/CAMEL
 
 LC=scripts/run_experiments/survival/learning_curves/run_learning_curves.sh
-GRID_FILE=src/camel/configs/Exp04_LearningCurves/learning_curves.yaml
+LC_GRID="${LC_GRID:-full}"                # full | meta  (passed on to run_learning_curves.sh and the resume jobs)
+export LC_GRID
+GRID_FILE=src/camel/configs/Exp04_LearningCurves/learning_curves_${LC_GRID}.yaml
+[[ -f "$GRID_FILE" ]] || { echo "grid file not found: $GRID_FILE (LC_GRID=full|meta)"; exit 2; }
 CONCURRENT="${CONCURRENT:-5}"
 MAX_SUBMIT="${MAX_SUBMIT:-0}"            # 0 = no cap
 DRY="${DRY:-0}"
-JOB_NAME="learning_curves"               # = #SBATCH --job-name in run_learning_curves.sh
+JOB_NAME="lc_${LC_GRID}"                 # one job name per grid, so the two grids can be queued together
 MOUNT_FROM=/camel_nki_uu_mount           # container path used in the grid file ...
 MOUNT_TO=/storage/DSH/projects/camel_nki_uu   # ... and the same folder on the login node
 AUTO_RESUME="${AUTO_RESUME:-1}"
@@ -41,7 +45,7 @@ LC_ROUND="${LC_ROUND:-1}"                 # batch number (set by the lc_resume j
 MAX_ROUNDS="${MAX_ROUNDS:-8}"
 RESUME_PARTITION="${RESUME_PARTITION:-cpu}"   # partition for the small lc_resume job (no GPU, no container)
 LOG_DIR=/storage/DSH/projects/camel_nki_uu/slurm_outputs
-echo "round ${LC_ROUND}/${MAX_ROUNDS} | $(date -u)"
+echo "grid ${LC_GRID} | round ${LC_ROUND}/${MAX_ROUNDS} | $(date -u)"
 
 # id -> model|strategy|target (from run_learning_curves.sh, so COMBOS / TARGETS_ALL stay the single source)
 MAP=$(LC_MODE=list bash "$LC" | grep -E '^[0-9]+ ')
@@ -108,11 +112,11 @@ submit_collect () {   # $1 = optional dependency job id
 
 submit_resume () {    # $1 = array job id: re-run this script once that array has ended
     local cmd="for v in \$(compgen -v SLURM_) \$(compgen -v SBATCH_); do unset \$v; done; bash '$SELF'"
-    if [[ "$DRY" == "1" ]]; then echo "[DRY] sbatch --dependency=afterany:$1 -J lc_resume -p $RESUME_PARTITION ... (round $(( LC_ROUND + 1 )))"; return; fi
-    sbatch --parsable --dependency=afterany:"$1" --job-name=lc_resume --partition="$RESUME_PARTITION" \
+    if [[ "$DRY" == "1" ]]; then echo "[DRY] sbatch --dependency=afterany:$1 -J lc_resume_${LC_GRID} -p $RESUME_PARTITION ... (round $(( LC_ROUND + 1 )))"; return; fi
+    sbatch --parsable --dependency=afterany:"$1" --job-name="lc_resume_${LC_GRID}" --partition="$RESUME_PARTITION" \
            --ntasks=1 --cpus-per-task=1 --mem=2G --time=00:30:00 \
            --output="$LOG_DIR/lc_resume-%j.out" --error="$LOG_DIR/lc_resume-%j.out" \
-           --export=ALL,LC_ROUND=$(( LC_ROUND + 1 )),MAX_ROUNDS=$MAX_ROUNDS,MAX_SUBMIT=$MAX_SUBMIT,CONCURRENT=$CONCURRENT,AUTO_RESUME=1,RESUME_PARTITION=$RESUME_PARTITION,DRY=0 \
+           --export=ALL,LC_GRID=$LC_GRID,LC_ROUND=$(( LC_ROUND + 1 )),MAX_ROUNDS=$MAX_ROUNDS,MAX_SUBMIT=$MAX_SUBMIT,CONCURRENT=$CONCURRENT,AUTO_RESUME=1,RESUME_PARTITION=$RESUME_PARTITION,DRY=0 \
            --wrap="$cmd" | sed 's/^/resume job: /'
 }
 
@@ -154,12 +158,12 @@ LAST_BATCH=$(( ${#NOW[@]} == ${#IDS[@]} ))
 
 echo "submitting ${#NOW[@]} task(s): ${LIST}  (${CONCURRENT} at a time)"
 if [[ "$DRY" == "1" ]]; then
-    echo "[DRY] sbatch --array=${LIST}%${CONCURRENT} $LC"
+    echo "[DRY] sbatch --job-name=$JOB_NAME --array=${LIST}%${CONCURRENT} $LC"
     if [[ "$AUTO_RESUME" == "1" ]]; then submit_resume "<JID>"; elif (( LAST_BATCH )); then submit_collect "<JID>"; fi
     exit 0
 fi
 
-JID=$(sbatch --parsable --array="${LIST}%${CONCURRENT}" "$LC")
+JID=$(sbatch --parsable --job-name="$JOB_NAME" --array="${LIST}%${CONCURRENT}" "$LC")
 JID=${JID%%;*}
 echo "array job: $JID"
 if [[ "$AUTO_RESUME" == "1" ]]; then

@@ -341,16 +341,16 @@ def load_all(P, seed=333, n_reps=5, n_episodes=10, episode_size=20, rho=0.3, wan
 
 def save(D, obj, name):
     """
-    Save a matplotlib Figure as <out>/figures/<name>.png or a DataFrame as <out>/tables/<name>.csv.
+    Save a matplotlib Figure as <out>/figures/<name>.pdf or a DataFrame as <out>/tables/<name>.csv.
     The index is written only if it is not a plain RangeIndex. Returns the file path.
 
     Args:
         D    : analysis dictionary from load_all (only D['P']['out'] is used).
-        obj  : matplotlib Figure (-> .png) or pandas DataFrame (-> .csv).
+        obj  : matplotlib Figure (-> .pdf) or pandas DataFrame (-> .csv).
         name : file name; the extension is added if missing.
     """
     if isinstance(obj, plt.Figure):
-        path = os.path.join(D["P"]["out"], "figures", name if name.endswith(".png") else name + ".png")
+        path = os.path.join(D["P"]["out"], "figures", name if name.endswith(".pdf") else name + ".pdf")
         obj.savefig(path, bbox_inches="tight")
     else:
         path = os.path.join(D["P"]["out"], "tables", name if name.endswith(".csv") else name + ".csv")
@@ -2508,6 +2508,7 @@ ADAPT_METHOD_ORDER = ("head", "full", "lp_ft", "llrd", "lora", "finetune", "meta
 
 MAIN_MCOL = {"head": "#7B3294", "full": "#E08214", "meta": "#1B7837"}   # = adapt_strategies.MCOL
 MAIN_MMK = {"head": "o", "full": "s", "meta": "^"}                       # = adapt_strategies.MMK
+ADAPT_METHOD_NAME = {"head": "head", "full": "full", "meta": "K-step"}  # display names = adapt_strategies.METHOD_NAME
 
 
 def main_results_table(tab, perf=None, level="slide", adaptation_method=None, reps=REPS, alpha=0.05,
@@ -2844,7 +2845,7 @@ def plot_main_results_by_target(mt, metric="C", episodes="resampled", reps=None,
     hs = ([mpl.lines.Line2D([], [], marker="o", ls="", mfc="white", mec="0.35", ms=5, label="zero-shot")]
           if metric == "C" else [])
     hs += [mpl.lines.Line2D([], [], marker=mmk[m], ls="", color=mcol[m], mec="k", mew=0.4, ms=5.5,
-                            label=m if metric == "C" or len(methods) > 1 else f"{m}") for m in methods]
+                            label=ADAPT_METHOD_NAME.get(m, m)) for m in methods]
     if metric != "C":
         if episodes == "both":
             hs += [mpl.lines.Line2D([], [], color="0.4", lw=2.4, label="95% CI, episodes fixed"),

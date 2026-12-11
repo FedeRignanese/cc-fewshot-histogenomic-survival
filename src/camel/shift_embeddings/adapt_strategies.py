@@ -1,5 +1,6 @@
 """
 adapt_strategies.py — compare the target-ADAPTATION methods (head / full / meta) of every representation.
+Display names: METHOD_NAME / mname() — the 'meta' method (K SGD steps = Reptile inner loop) is shown as 'K-step'.
 
 Companion of results_story.py (same folder: project/src/camel/shift_embeddings/). Everything is read from the
 runs' saved outputs (test_predictions.pkl, test_results.pkl, bootstrap_replicates_B<B>_seed<seed>.npz) through
@@ -60,7 +61,15 @@ except ImportError:                     # pragma: no cover
 METHODS = ("head", "full", "meta")
 METHOD_LABEL = {"head": "head (survival head only, frozen encoders)",
                 "full": "full fine-tuning (all parameters)",
-                "meta": "meta (K SGD steps = Reptile inner loop)"}
+                "meta": "K-step (K SGD steps = Reptile inner loop)"}
+# display name of each method in figures and display tables; the data key stays "meta" (run tables, configs, tests)
+METHOD_NAME = {"head": "head", "full": "full", "meta": "K-step"}
+
+
+def mname(m):
+    """Display name of adaptation method `m` ('meta' -> 'K-step'); unknown methods are returned unchanged."""
+    return METHOD_NAME.get(m, m)
+
 MCOL = {"head": "#7B3294", "full": "#E08214", "meta": "#1B7837"}       # method colours (purple / amber / green)
 MMK = {"head": "o", "full": "s", "meta": "^"}                          # method markers (redundant with colour)
 META_STRATEGIES = ("PFL","MeL", "PFL+MeL")                                   # strategies evaluated with 'meta'
@@ -271,7 +280,7 @@ def format_method_summary(ms, digits=3, episodes="fixed", mark_best=True):
     f = lambda v, s=False: "–" if pd.isna(v) else (f"{v + 0.0:+.{digits}f}" if s else f"{v:.{digits}f}")
     ci = lambda m, lo, hi, s=False: f(m, s) + ("" if pd.isna(lo) else f" [{f(lo, s)}, {f(hi, s)}]")
     out = pd.DataFrame({
-        "Modality": ms.modality.map(MOD_LABEL), "Strategy": ms.strategy, "Adaptation": ms.method,
+        "Modality": ms.modality.map(MOD_LABEL), "Strategy": ms.strategy, "Adaptation": ms.method.map(mname),
         "Targets": ms.n_targets,
         "Zero-shot C": [ci(r.zs_C, r.zs_lo, r.zs_hi) + (" †" if r.zero_shot_random else "") for r in ms.itertuples()],
         "Adapted C": [ci(r.ad_C, *pick(r, "ad")) + (" ◊" if sfx and pd.isna(getattr(r, "ad_pe_lo", np.nan)) else "")
@@ -319,7 +328,7 @@ def method_contrasts(tab, pairs=METHOD_PAIRS, reps=None, level="slide", n_boot=5
             if applicable(r, a) and applicable(r, b) and f"{r}@{a}" in have and f"{r}@{b}" in have:
                 p = f"{r}@{a}{S}{r}@{b}"
                 model_pairs.append(p)
-                meta[p.replace("_", " ")] = dict(comparison=f"{r.replace('_', ' ')}: {a}{S}{b}", rep=r, method_a=a, method_b=b)
+                meta[p.replace("_", " ")] = dict(comparison=f"{r.replace('_', ' ')}: {mname(a)}{S}{mname(b)}", rep=r, method_a=a, method_b=b)
     if not model_pairs:
         raise ValueError("no representation has runs for both methods of any pair")
     with warnings.catch_warnings():
@@ -410,6 +419,66 @@ def episode_wins(ep, pairs=METHOD_PAIRS):
     return out
 
 
+# ----------------------------------------------------------------------------- appendix-figure helpers
+def _fmt_tick(dec):
+    """Tick formatter with `dec` decimals, a true minus sign and a bare '0'."""
+    return FuncFormatter(lambda v, _: "0" if abs(v) < 1e-12 else f"{v:.{dec}f}".replace("-", "\u2212"))
+
+
+def _dense_yticks(ax, fsize, min_gap=1.4, minor=True):
+    """
+    Linear y axis: the SMALLEST 'nice' major step whose tick spacing on screen is at least min_gap x the tick-label
+    font size (as many labelled ticks as fit without crowding), minor ticks halfway, labels with just enough decimals.
+    Call after the limits and the layout are final (uses the rendered axis height).
+    """
+    lo, hi = ax.get_ylim()
+    h_pt = ax.get_position().height * ax.figure.get_figheight() * 72
+    rng = abs(hi - lo) or 1.0
+    steps = [m * 10.0 ** e for e in range(-3, 4) for m in (1, 2, 2.5, 5)]
+    step = next((s for s in steps if s / rng * h_pt >= min_gap * fsize), steps[-1])
+    ax.yaxis.set_major_locator(mpl.ticker.MultipleLocator(step))
+    ax.yaxis.set_minor_locator(mpl.ticker.AutoMinorLocator(2) if minor else mpl.ticker.NullLocator())
+    s = f"{step:.6f}".rstrip("0").rstrip(".")
+    ax.yaxis.set_major_formatter(_fmt_tick(len(s.split(".")[1]) if "." in s else 0))
+    return step
+
+
+def _log_yticks(ax, fsize, min_gap=1.5,
+                prio=(1, 2, 0.5, 4, 0.25, 8, 0.125, 16, 1.5, 3, 0.75, 6, 0.33, 12)):
+    """Log y axis: 'nice' values in priority order (1, 2, 0.5, 4, ... then 1.5, 3, 0.75 ...), each kept only if it
+    is at least min_gap x the font size away from every kept tick on screen."""
+    lo, hi = ax.get_ylim()
+    h_pt = ax.get_position().height * ax.figure.get_figheight() * 72
+    min_dec = min_gap * fsize / h_pt * np.log10(hi / lo)
+    keep = []
+    for v in prio:
+        if lo <= v <= hi and all(abs(np.log10(v / k)) >= min_dec for k in keep):
+            keep.append(v)
+    ax.yaxis.set_major_locator(mpl.ticker.FixedLocator(sorted(keep)))
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.yaxis.set_minor_locator(mpl.ticker.NullLocator())
+
+
+def _fig_header(fig, title, subtitle, f_title, f_sub, top_in=0.12):
+    """Bold title + normal-weight subtitle, left-aligned at the top of the figure (positions in inches)."""
+    H = fig.get_figheight()
+    fig.text(0.006, 1 - top_in / H, title, ha="left", va="top", fontsize=f_title, fontweight="bold")
+    if subtitle:
+        fig.text(0.006, 1 - (top_in + 1.45 * f_title / 72) / H, subtitle, ha="left", va="top", fontsize=f_sub,
+                 color="0.25")
+
+
+def _km_title_parts(km, what):
+    """(bold title, detail subtitle) for the KM method figures, e.g. ('WSI+RNA · PFL: survival gap ...', 'test ...')."""
+    mod, st = km["rep"].split("_", 1)
+    thr = km["threshold"].replace("_", " ") if isinstance(km["threshold"], str) else f"cut-off {km['threshold']}"
+    sp = "all splits" if km["split"] == "all" else f"split {km['split']}"
+    qs = "" if km["q"] == 0.5 else f", q = {km['q']}"
+    un = "" if km.get("unit", "patient") == "patient" else "; slide rows"
+    return (f"{MOD_LABEL.get(mod, mod)} · {st}: {what}",
+            f"High vs low predicted risk, {thr} cut-off{qs}; {sp}{un}")
+
+
 # ----------------------------------------------------------------------------- figures
 def _x_layout(reps, gap=0.6):
     """x position of each rep, with a gap between modalities; returns (x dict, group spans)."""
@@ -426,7 +495,7 @@ def _x_layout(reps, gap=0.6):
 
 def _legend_methods(methods, zero_shot=True, extra=()):
     hs = ([mpl.lines.Line2D([], [], marker="o", ls="", mfc="white", mec="0.35", ms=6, label="zero-shot")] if zero_shot else [])
-    hs += [mpl.lines.Line2D([], [], marker=MMK[m], ls="", color=MCOL[m], mec="k", mew=0.4, ms=6, label=m) for m in methods]
+    hs += [mpl.lines.Line2D([], [], marker=MMK[m], ls="", color=MCOL[m], mec="k", mew=0.4, ms=6, label=mname(m)) for m in methods]
     return hs + list(extra)
 
 def plot_methods_pooled2(ms, reps=None, methods=None, episodes="resampled", show_ibs=True, title=None,
@@ -553,7 +622,7 @@ def plot_methods_pooled2(ms, reps=None, methods=None, episodes="resampled", show
         hs = [mpl.lines.Line2D([], [], marker="o", ls="", ms=MS, mfc="white", mec="0.35", mew=1.1,
                                label=labels.get("zero-shot", "zero-shot"))]
         hs += [mpl.lines.Line2D([], [], marker=MMK[m], ls="", ms=MS, mfc=MCOL[m], mec="k", mew=0.5,
-                                label=labels.get(m, m)) for m in methods]
+                                label=labels.get(m, mname(m))) for m in methods]
         if episodes in ("both", "fixed"):
             hs.append(mpl.lines.Line2D([], [], color="0.4", lw=LW_FIX, label="95% CI, episodes fixed"))
         if episodes in ("both", "resampled"):
@@ -717,7 +786,7 @@ def plot_method_slopes(mt, ms=None, reps=None, methods=METHODS, ylim=None):
                 ax.plot(j, y[j], MMK.get(m, "o"), ms=6.5, mfc="white" if j == 0 else MCOL[m], mec="k", mew=0.8, zorder=5)
         ax.axhline(0.5, color="0.5", lw=0.7, ls=":", zorder=0)
         ax.set_xticks(range(len(xs)))
-        ax.set_xticklabels(["zero\nshot" + (" †" if st == "DL" else "")] + ms_r, fontsize=10)
+        ax.set_xticklabels(["zero\nshot" + (" †" if st == "DL" else "")] + [mname(m) for m in ms_r], fontsize=10)
         ax.set_xlim(-0.35, len(xs) - 0.65)
         ax.set_title(f"{MOD_LABEL.get(mod, mod)} · {st}", fontsize=12, loc="left")
         ax.grid(axis="y", color="0.93", lw=0.6, zorder=0)
@@ -726,7 +795,7 @@ def plot_method_slopes(mt, ms=None, reps=None, methods=METHODS, ylim=None):
         axes[0, 0].set_ylim(*ylim)
     hs = [mpl.lines.Line2D([], [], color=rs.TCOL[c], lw=1.2, label=rs.short(c)) for c in rs.TG]
     hs += [mpl.lines.Line2D([], [], color="k", lw=2.2, label="pooled")] if ms is not None else []
-    hs += [mpl.lines.Line2D([], [], marker=MMK[m], ls="", color="0.3", label=m) for m in methods]
+    hs += [mpl.lines.Line2D([], [], marker=MMK[m], ls="", color="0.3", label=mname(m)) for m in methods]
     fig.legend(handles=hs, loc="lower center", ncol=len(hs), frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("Zero-shot → adapted C per adaptation method (one line per target; † DL zero-shot = random init)",
                  x=0.01, ha="left", fontsize=10)
@@ -734,63 +803,93 @@ def plot_method_slopes(mt, ms=None, reps=None, methods=METHODS, ylim=None):
     return fig
 
 
-def plot_methods_by_target(mt, ms=None, reps=None, methods=METHODS, adapted_ci="patients+episodes"):
+def plot_methods_by_target(mt, ms=None, reps=None, methods=METHODS, adapted_ci="patients+episodes", panel_w=3.75,
+                           panel_h=1.75, fs=(14, 12, 11), title=None, ylim=None):
     """
-    Per representation: x = target (+ 'pooled' if ms is given), zero-shot C (grey open) and adapted C of each method
-    (dodged, method colour) with 95 % bootstrap CI ('patients' = episodes fixed, 'patients+episodes' = resampled).
+    Per representation (rows = modality, columns = strategy): x = target (+ 'pooled' if ms is given), zero-shot C
+    (grey open circle) and adapted C of each method (dodged, method colour / marker) with 95 % bootstrap CI
+    ('patients' = episodes fixed, 'patients+episodes' = resampled). † = DL zero-shot is a random initialisation.
+
+    Layout is set in inches: panel_w x panel_h per panel; fs = (title / panel titles, ticks / legend, notes) in pt.
+    y ticks: the densest 'nice' step that does not crowd the labels (_dense_yticks), shared by all panels.
     """
+    f_lab, f_tick, f_ann = fs
     reps = [r for r in (reps or REP_ORDER) if r in set(mt.rep)]
     mods, strats = _rep_grid(reps)
     lo_c, hi_c = (("c_adapted_ci_lo", "c_adapted_ci_hi") if adapted_ci == "patients"
                   else ("c_adapted_ci_pe_lo", "c_adapted_ci_pe_hi"))
     cols = [rs.short(t) for t in rs.TG] + (["pooled"] if ms is not None else [])
-    fig, axes = plt.subplots(len(mods), len(strats), figsize=(3.4 * len(strats) + 0.6, 2.4 * len(mods) + 0.9),
-                             sharey=True, squeeze=False)
-    for ax in axes.ravel():
-        ax.set_visible(False)
-    for r in reps:
-        mod, st = r.split("_", 1)
-        ax = axes[mods.index(mod), strats.index(st)]
-        ax.set_visible(True)
-        ms_r = [m for m in methods if applicable(r, m)]
-        w = 0.8 / (len(ms_r) + 1)
-        for i, c in enumerate(cols):
-            if c == "pooled":
-                p = ms[ms.rep == r].set_index("method")
-                if p.empty:
-                    continue
-                vals = {"zero-shot": (p.zs_C.iloc[0], p.zs_lo.iloc[0], p.zs_hi.iloc[0])}
-                pe = adapted_ci != "patients" and "ad_pe_lo" in p and p.ad_pe_lo.notna().all()   # same interval as the targets
-                lo_p, hi_p = ("ad_pe_lo", "ad_pe_hi") if pe else ("ad_lo", "ad_hi")
-                vals.update({m: (p.loc[m, "ad_C"], p.loc[m, lo_p], p.loc[m, hi_p]) for m in ms_r if m in p.index})
-            else:
-                g = mt[(mt.rep == r) & (mt.cohort == f"TCGA-{c}")].set_index("adaptation_method")
-                if g.empty:
-                    continue
-                vals = {"zero-shot": (g.c_base.iloc[0], g.c_base_ci_lo.iloc[0], g.c_base_ci_hi.iloc[0])}
-                vals.update({m: (g.loc[m, "c_adapted"], g.loc[m, lo_c], g.loc[m, hi_c]) for m in ms_r if m in g.index})
-            for j, k in enumerate(["zero-shot"] + ms_r):
-                if k not in vals:
-                    continue
-                v, lo, hi = vals[k]
-                xx = i - 0.4 + (j + 0.5) * w
-                if k == "zero-shot":
-                    ax.errorbar(xx, v, yerr=[[v - lo], [hi - v]], fmt="o", mfc="white", mec="0.35", ecolor="0.6", ms=4, lw=0.9)
+    nr, nc = len(mods), len(strats)
+    L, R, T, B, HG, WG = 0.95, 0.12, 0.92, 0.80, 0.62, 0.22          # margins / gaps (inches)
+    W, H = L + nc * panel_w + (nc - 1) * WG + R, T + nr * panel_h + (nr - 1) * HG + B
+    with mpl.rc_context({"font.size": f_tick, "xtick.labelsize": f_tick, "ytick.labelsize": f_tick,
+                         "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.9}):
+        fig, axes = plt.subplots(nr, nc, figsize=(W, H), sharey=True, squeeze=False)
+        fig.subplots_adjust(left=L / W, right=1 - R / W, top=1 - T / H, bottom=B / H,
+                            hspace=HG / panel_h, wspace=WG / panel_w)
+        for ax in axes.ravel():
+            ax.set_visible(False)
+        for r in reps:
+            mod, st = r.split("_", 1)
+            ax = axes[mods.index(mod), strats.index(st)]
+            ax.set_visible(True)
+            ms_r = [m for m in methods if applicable(r, m)]
+            w = 0.82 / (len(ms_r) + 1)
+            for i, c in enumerate(cols):
+                if c == "pooled":
+                    p = ms[ms.rep == r].set_index("method")
+                    if p.empty:
+                        continue
+                    vals = {"zero-shot": (p.zs_C.iloc[0], p.zs_lo.iloc[0], p.zs_hi.iloc[0])}
+                    pe = adapted_ci != "patients" and "ad_pe_lo" in p and p.ad_pe_lo.notna().all()
+                    lo_p, hi_p = ("ad_pe_lo", "ad_pe_hi") if pe else ("ad_lo", "ad_hi")
+                    vals.update({m: (p.loc[m, "ad_C"], p.loc[m, lo_p], p.loc[m, hi_p]) for m in ms_r if m in p.index})
                 else:
-                    ax.errorbar(xx, v, yerr=[[v - lo], [hi - v]], fmt=MMK[k], color=MCOL[k], mec="k", mew=0.3, ms=4.5, lw=0.9)
-        if ms is not None:
-            ax.axvspan(len(cols) - 1.5, len(cols) - 0.5, color="0.95", zorder=0)
-        ax.axhline(0.5, color="0.5", lw=0.7, ls=":", zorder=0)
-        ax.set_xticks(range(len(cols))); ax.set_xticklabels(cols, fontsize=7.5)
-        ax.set_xlim(-0.5, len(cols) - 0.5)
-        ax.set_title(f"{MOD_LABEL.get(mod, mod)} · {st}" + (" († zero-shot = random init)" if st == "DL" else ""),
-                     fontsize=9, loc="left")
-    _label_rows(axes, "C-index")
-    fig.legend(handles=_legend_methods(methods), loc="lower center", ncol=len(methods) + 1, frameon=False, fontsize=8,
-               bbox_to_anchor=(0.5, -0.01))
-    fig.suptitle(f"Zero-shot and adapted C per target and adaptation method, 95% CI "
-                 f"({'episodes fixed' if adapted_ci == 'patients' else 'episodes resampled'})", x=0.01, ha="left", fontsize=10)
-    fig.tight_layout(rect=(0, 0.04, 1, 0.97))
+                    g = mt[(mt.rep == r) & (mt.cohort == f"TCGA-{c}")].set_index("adaptation_method")
+                    if g.empty:
+                        continue
+                    vals = {"zero-shot": (g.c_base.iloc[0], g.c_base_ci_lo.iloc[0], g.c_base_ci_hi.iloc[0])}
+                    vals.update({m: (g.loc[m, "c_adapted"], g.loc[m, lo_c], g.loc[m, hi_c]) for m in ms_r if m in g.index})
+                for j, k in enumerate(["zero-shot"] + ms_r):
+                    if k not in vals:
+                        continue
+                    v, lo, hi = vals[k]
+                    xx = i - 0.41 + (j + 0.5) * w
+                    if k == "zero-shot":
+                        ax.errorbar(xx, v, yerr=[[v - lo], [hi - v]], fmt="o", mfc="white", mec="0.3", mew=1.3,
+                                    ecolor="0.55", ms=6.5, lw=1.3, zorder=3)
+                    else:
+                        ax.errorbar(xx, v, yerr=[[v - lo], [hi - v]], fmt=MMK[k], color=MCOL[k], mec="k", mew=0.6,
+                                    ms=7 if MMK[k] != "s" else 6.3, lw=1.3, zorder=4)
+            if ms is not None:
+                ax.axvspan(len(cols) - 1.5, len(cols) - 0.5, color="0.94", lw=0, zorder=0)
+            ax.axhline(0.5, color="0.45", lw=0.9, ls=":", zorder=1)
+            ax.set_xticks(range(len(cols)))
+            ax.set_xticklabels(cols, fontsize=f_tick)
+            if ms is not None:
+                ax.get_xticklabels()[-1].set_fontweight("bold")
+            ax.tick_params(axis="x", length=0, pad=4)
+            ax.set_xlim(-0.5, len(cols) - 0.5)
+            ax.set_title(f"{MOD_LABEL.get(mod, mod)} · {st}" + (" †" if st == "DL" else ""), fontsize=f_lab - 1,
+                         fontweight="bold", loc="left", pad=5)
+            ax.grid(axis="y", which="major", color="0.88", lw=0.7, zorder=0)
+            ax.tick_params(axis="y", which="minor", length=2.5)
+        _label_rows(axes, "C-index")
+        for row in axes:
+            for a in row:
+                a.yaxis.label.set_fontsize(f_tick + 1)
+        if ylim:
+            axes[0, 0].set_ylim(*ylim)
+        _dense_yticks(next(a for a in axes.ravel() if a.get_visible()), f_tick)
+        hs = _legend_methods(methods)
+        for h in hs:
+            h.set_markersize(8)
+        fig.legend(handles=hs, loc="lower center", ncol=len(hs), frameon=False, fontsize=f_tick,
+                   bbox_to_anchor=(0.5, 0.04 / H), borderaxespad=0, handletextpad=0.35, columnspacing=2.2)
+        ci_txt = "episodes fixed" if adapted_ci == "patients" else "episodes resampled"
+        _fig_header(fig, title or "Zero-shot and adapted C-index per target and adaptation method",
+                    f"95% bootstrap CI ({ci_txt}); grey column = pooled over targets; "
+                    f"† DL zero-shot = random initialisation; dotted line = C 0.5", f_lab + 1, f_ann)
     return fig
 
 
@@ -842,6 +941,7 @@ def plot_episode_pairs(ep, a="full", b="head", reps=None, metric="c"):
     ep : output of episode_table.
     """
     m = _paired_episodes(ep, a, b)
+    na, nb = mname(a), mname(b)                     # display names ('meta' -> 'K-step')
     if m.empty:
         raise ValueError(f"no representation has both '{a}' and '{b}' runs")
     col = "c_adapted" if metric == "c" else "ibs_adapted"
@@ -869,19 +969,19 @@ def plot_episode_pairs(ep, a="full", b="head", reps=None, metric="c"):
             ax.plot(gc[f"{col}_b"].mean(), gc[f"{col}_a"].mean(), "o", ms=7, color=rs.TCOL[c], mec="k", mew=0.9, zorder=3)
         d = ya - xa
         better = (d > 0).mean() if metric == "c" else (d < 0).mean()
-        ax.text(0.03, 0.97, f"{a} better: {100 * better:.0f}% of {len(d)}\nmedian Δ = {d.median():+.3f}",
+        ax.text(0.03, 0.97, f"{na} better: {100 * better:.0f}% of {len(d)}\nmedian Δ = {d.median():+.3f}",
                 transform=ax.transAxes, ha="left", va="top", fontsize=7.5,
                 bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="0.8", lw=0.5))
         ax.set_xlim(lo - pad, hi + pad); ax.set_ylim(lo - pad, hi + pad); ax.set_aspect("equal")
         ax.set_title(f"{MOD_LABEL.get(mod, mod)} · {st}", fontsize=9, loc="left")
-        ax.set_xlabel(f"{'C' if metric == 'c' else 'IBS'}, {b}", fontsize=8); ax.set_ylabel(f"{'C' if metric == 'c' else 'IBS'}, {a}", fontsize=8)
+        ax.set_xlabel(f"{'C' if metric == 'c' else 'IBS'}, {nb}", fontsize=8); ax.set_ylabel(f"{'C' if metric == 'c' else 'IBS'}, {na}", fontsize=8)
         ax.tick_params(labelsize=7)
     hs = [mpl.lines.Line2D([], [], marker="o", ls="", color=rs.TCOL[c], label=rs.short(c)) for c in rs.TG]
     hs += [mpl.lines.Line2D([], [], marker="o", ls="", color="0.6", mec="k", ms=7, label="target mean")]
     fig.legend(handles=hs, loc="lower center", ncol=len(hs), frameon=False, fontsize=8,
                bbox_to_anchor=(0.5, -0.08 if one_row else -0.01))
     above = "above" if metric == "c" else "below"
-    fig.suptitle(f"Same episode, two adaptation methods: {a} (y) vs {b} (x); points {above} the diagonal = {a} better",
+    fig.suptitle(f"Same episode, two adaptation methods: {na} (y) vs {nb} (x); points {above} the diagonal = {na} better",
                  x=0.01, ha="left", fontsize=10)
     fig.tight_layout(rect=(0, 0.04, 1, 0.97))
     return fig
@@ -1283,7 +1383,7 @@ def km_methods_table(kmm, digits=2):
         for m in kmm["methods"]:
             r = s[(s.cohort == c) & (s.model == "adapted") & (s.method == m)]
             if len(r):
-                rows.append(dict(target=rs.short(c), model=m, **_tab_cells(r.iloc[0], a, digits)))
+                rows.append(dict(target=rs.short(c), model=mname(m), **_tab_cells(r.iloc[0], a, digits)))
     out = pd.DataFrame(rows)
     out.attrs["note"] = (f"HR = Cox hazard ratio high vs low predicted risk; adapted: median [IQR] over the "
                          f"split x episode tests; ΔRMST = RMST(low) − RMST(high), τ = {kmm['tau_years']:g} y "
@@ -1477,53 +1577,147 @@ def _target_title(g, c):
 
 
 def plot_km_methods_grid(kmm, targets=None, methods=None, time_unit="years", t_max=None, band=(25, 75),
-                         panel_w=1.9, panel_h=1.5, ci=False, title=None, fs=(9, 8, 7)):
+                         panel_w=None, panel_h=1.9, ci=False, title=None, fs=(14, 12, 11), orient="methods_as_rows",
+                         width=None, n_markers=5):
     """
-    Rows = targets, columns = adaptation methods: in every panel the zero-shot KM of the high / low groups (full,
-    identical along a row) and the KM after adaptation with that column's method (dashed, band = episode
-    percentiles), so a row reads left to right as 'how each method changes the stratification of that target'.
-    Panel text as plot_km_risk_groups. kmm : output of km_risk_groups_methods.
+    KM of the high / low predicted-risk groups for every target x adaptation method: in every panel the zero-shot
+    KM (full lines, open circles; identical across the methods of a target) and the KM after adaptation with that
+    method (dashed, filled diamonds; band = `band` percentiles of the per-episode KM curves). One line of text in a
+    strip above S = 1 (never covers a curve): median HR, (tests with log-rank p < alpha / tests), ZS and AD.
+    orient : 'methods_as_rows' (default: rows = methods, columns = targets — wide and short) or
+             'targets_as_rows' (rows = targets, columns = methods — the previous layout).
+    width  : figure width in inches (default 15 for methods_as_rows, 11 for targets_as_rows; panel_w derived from it
+             unless given); panel_h in inches; fs in pt.
+    kmm : output of km_risk_groups_methods.
     """
     methods = list(methods or kmm["methods"])
     targets = list(targets or kmm["targets"])
     f_lab, f_tick, f_ann = fs
     k = _KM_TIME[time_unit]
     A, S, alpha = kmm["assign"], kmm["summary"], kmm["alpha"]
-    nr, nc = len(targets), len(methods)
-    top_in, bot_in, left_in = 0.85, 0.45, 0.75
-    fig = plt.figure(figsize=(left_in + panel_w * nc + 0.15 * (nc - 1) + 0.1, top_in + panel_h * nr + 0.32 * (nr - 1) + bot_in))
-    W, H = fig.get_size_inches()
-    gs = fig.add_gridspec(nr, nc, left=left_in / W, right=1 - 0.1 / W, top=1 - top_in / H, bottom=bot_in / H,
-                          hspace=0.32 / panel_h, wspace=0.15 / panel_w)
-    axes = np.empty((nr, nc), dtype=object)
+    by_m = orient == "methods_as_rows"
+    rows_, cols_ = (methods, targets) if by_m else (targets, methods)
+    nr, nc = len(rows_), len(cols_)
+    L, R, T, B, HG, WG = 1.15, 0.12, 1.35, 0.62, 0.42 if by_m else 0.5, 0.2
+    width = width or (15.0 if by_m else 11.0)
+    pw = panel_w or (width - L - R - (nc - 1) * WG) / nc
+    W, H = L + nc * pw + (nc - 1) * WG + R, T + nr * panel_h + (nr - 1) * HG + B
+    NG = 400
+    frac = np.linspace(0.1, 0.9, n_markers) if n_markers else np.array([])
+
+    def hr_txt(sm):
+        out = []
+        for model, tag in (("zero-shot", "ZS"), ("adapted", "AD")):
+            r = sm[sm.model == model]
+            if len(r):
+                r = r.iloc[0]
+                sig = ("–" if pd.isna(r.p) else "p<.001" if r.p < 0.001 else f"p={r.p:.3f}".replace("0.", ".", 1)) \
+                    if r.n_tests == 1 else f"{r.n_sig}/{r.n_tests}"
+                out.append(f"{tag} {r.hr_median:.2f} ({sig})")
+        return "HR  " + "  ".join(out) if out else ""
+
+    def curve(ax, gg, color, ls, lw, marker, mfc, tmax, z, j):
+        t, Sv = _km_curve(gg.time, gg.event, gg.w)
+        ax.step(np.r_[t, tmax * k] / k, np.r_[Sv, Sv[-1]], where="post", color=color, ls=ls, lw=lw, zorder=z)
+        if frac.size:
+            xm = (frac + (j - 1.5) * 0.025) * tmax                     # staggered between the 4 curves
+            ax.plot(xm, _step_at(t, Sv, xm * k), marker, ls="", ms=6, mfc=mfc, mec=color, mew=1.3, zorder=z + 2)
+
     with mpl.rc_context({"font.size": f_tick, "xtick.labelsize": f_tick, "ytick.labelsize": f_tick,
-                         "axes.linewidth": 0.8}):
-        for i, c in enumerate(targets):
-            tmax = t_max if t_max is not None else A[A.cohort == c].time.max() / k
-            for j, m in enumerate(methods):
-                ax = axes[i, j] = fig.add_subplot(gs[i, j])
+                         "axes.linewidth": 0.9}):
+        fig = plt.figure(figsize=(W, H))
+        gs = fig.add_gridspec(nr, nc, left=L / W, right=1 - R / W, top=1 - T / H, bottom=B / H,
+                              hspace=HG / panel_h, wspace=WG / pw)
+        axes = np.empty((nr, nc), dtype=object)
+        for i, rv in enumerate(rows_):
+            for j, cv in enumerate(cols_):
+                m, c = (rv, cv) if by_m else (cv, rv)
+                tmax = t_max if t_max is not None else A[A.cohort == c].time.max() / k
+                ax = axes[i, j] = fig.add_subplot(gs[i, j], sharex=axes[0, j] if (by_m and i) else None)
                 g = A[(A.cohort == c) & (A.method == m)]
-                _draw_km(ax, g, k, tmax, band, ci)
+                grid = np.linspace(0, tmax * k, NG)
+                for model, ls, lw, mk, z in (("zero-shot", "-", 2.0, "o", 4), ("adapted", "--", 1.8, "D", 5)):
+                    gm = g[g.model == model]
+                    for gi, grp in enumerate(("high", "low")):
+                        gg = gm[gm.group == grp]
+                        if gg.empty:
+                            continue
+                        col = KM_GCOL[grp]
+                        curve(ax, gg, col, ls, lw, mk, "white" if model == "zero-shot" else col, tmax, z,
+                              gi * 2 + (model == "adapted"))
+                        if model == "zero-shot" and gm.split.nunique() == 1:          # censoring ticks
+                            t_, S_ = _km_curve(gg.time, gg.event, gg.w)
+                            cens = gg[(gg.event == 0) & (gg.time <= tmax * k)]
+                            ax.plot(cens.time / k, _step_at(t_, S_, cens.time.values), "|", color=col, ms=5, mew=0.9,
+                                    zorder=3)
+                        if model == "zero-shot" and ci and gm.split.nunique() == 1:
+                            from lifelines import KaplanMeierFitter
+                            cdf = KaplanMeierFitter().fit(gg.time, gg.event).confidence_interval_survival_function_
+                            ax.fill_between(cdf.index / k, cdf.iloc[:, 0], cdf.iloc[:, 1], step="post", color=col,
+                                            alpha=0.10, lw=0, zorder=1)
+                        if model == "adapted" and band and gg.groupby(["split", "episode"]).ngroups > 1:
+                            cv_ = [_step_at(*_km_curve(ge.time, ge.event), grid) for _, ge in gg.groupby(["split", "episode"])]
+                            lo, hi = np.percentile(np.vstack(cv_), band, axis=0)
+                            ax.fill_between(grid / k, lo, hi, step="post", color=col, alpha=0.14, lw=0, zorder=1)
                 sm = S[(S.cohort == c) & (S.method == m)]
-                txt = "\n".join(s for s in (_km_annotation(sm, mm, alpha) for mm in ("zero-shot", "adapted")) if s)
-                ax.text(0.98, 0.97, txt, transform=ax.transAxes, ha="right", va="top", fontsize=f_ann - 0.5,
-                        color="0.15", linespacing=1.3, bbox=dict(fc="white", ec="none", alpha=0.8, pad=0.8), zorder=6)
-                _style_km_ax(ax, tmax, time_unit, f_lab, j == 0, xlabel=i == nr - 1)
-                if j == 0:
-                    ax.set_ylabel(f"{rs.short(c)}\nsurvival", fontsize=f_lab)
-                if i < nr - 1:
-                    ax.set_xticklabels([])
+                ytop = 1.0 + 1.75 * (f_ann - 1) / 72 / panel_h * 1.05 / 0.86     # headroom for one text line
+                ax.text(0.015, 1.015, hr_txt(sm), transform=ax.get_yaxis_transform(), ha="left", va="bottom",
+                        fontsize=f_ann - 1, color="0.15", zorder=8)
+                ax.spines[["top", "right"]].set_visible(False)
+                ax.spines["left"].set_bounds(0, 1)
+                ax.set_xlim(0, tmax)
+                ax.set_ylim(-0.02, ytop)
+                ax.yaxis.set_major_locator(mpl.ticker.MultipleLocator(0.25))
+                ax.yaxis.set_major_formatter(_fmt_tick(2))
+                ax.yaxis.set_minor_locator(mpl.ticker.MultipleLocator(0.125))
+                ax.tick_params(axis="y", which="minor", length=2.5)
+                ax.xaxis.set_major_locator(MaxNLocator(nbins=5, integer=time_unit != "days"))
+                ax.grid(axis="y", which="major", color="0.88", lw=0.7, zorder=0)
+                if j:
+                    ax.tick_params(axis="y", labelleft=False)
+                if by_m and i < nr - 1:
+                    ax.tick_params(axis="x", labelbottom=False)
+                # headers: column titles on the top row, row labels on the first column
                 if i == 0:
-                    ax.set_title(m, fontsize=f_lab, color=_mcol(m), fontweight="bold", pad=4)
-        _km_legend(fig, H, f_tick, "adapted with the column's method", band, kmm["adapted"])
-        fig.suptitle(title if title is not None else _km_title(kmm, ", by adaptation method"), x=0.005,
-                     y=1 - 0.05 / H, ha="left", va="top", fontsize=f_lab)
+                    if by_m:
+                        zs = g[g.model == "zero-shot"]
+                        n_pt = zs.groupby("split").pid.nunique().mean()
+                        n_ev = zs.drop_duplicates(["split", "pid"]).groupby("split").event.sum().mean()
+                        ax.set_title(rs.short(c), loc="left", fontsize=f_lab, fontweight="bold", pad=5)
+                        ax.set_title(f"n = {n_pt:.0f} · {n_ev:.0f} events", loc="right", fontsize=f_ann - 0.5,
+                                     color="0.3", pad=5)
+                    else:
+                        ax.set_title(mname(m), fontsize=f_lab, color=_mcol(m), fontweight="bold", pad=5)
+                if j == 0:
+                    if by_m:
+                        ax.set_ylabel(r"$\bf{" + mname(m).replace("-", r"\text{-}") + "}$" + "\nsurvival",
+                                      fontsize=f_tick + 1, linespacing=1.2, color=_mcol(m))
+                    else:
+                        ax.set_ylabel(f"{rs.short(c)}\nsurvival", fontsize=f_tick + 1, linespacing=1.2)
+        fig.supxlabel(f"time ({time_unit})", fontsize=f_tick + 1, y=0.03 / H, va="bottom")
+        hs = [mpl.lines.Line2D([], [], color=KM_GCOL[g_], lw=2.2, label=KM_GLAB[g_]) for g_ in ("high", "low")]
+        hs += [mpl.lines.Line2D([], [], color="0.25", ls="-", lw=2.0, marker="o", ms=6, mfc="white", mew=1.3,
+                                label="zero-shot (ZS)"),
+               mpl.lines.Line2D([], [], color="0.25", ls="--", lw=1.8, marker="D", ms=6, mew=1.3,
+                                label="adapted (AD)" + (", row method" if by_m else ", column method"))]
+        if band and kmm["adapted"] == "pooled":
+            hs.append(mpl.patches.Patch(color="0.5", alpha=0.3, lw=0, label=f"AD episodes, {band[0]}–{band[1]}th pct"))
+        fig.legend(handles=hs, loc="upper left", ncol=len(hs), frameon=False, fontsize=f_tick, borderaxespad=0,
+                   bbox_to_anchor=(0.004, 1 - 0.76 / H), handlelength=2.8, handletextpad=0.5, columnspacing=2.2)
+        t0, sub = _km_title_parts(kmm, "Kaplan–Meier risk groups by adaptation method")
+        _fig_header(fig, title or t0, sub + f"; panel text: median HR (tests with log-rank p < {alpha:g} / tests)",
+                    f_lab + 1, f_ann)
+        rend = fig.canvas.get_renderer()                      # shrink a strip text that is wider than its panel
+        for ax in axes.ravel():
+            for t in ax.texts:
+                while t.get_window_extent(rend).x1 > ax.get_window_extent(rend).x1 and t.get_fontsize() > 7:
+                    t.set_fontsize(t.get_fontsize() - 0.5)
     fig.km_axes = axes
     return fig
 
 
 def plot_km_methods_separation(kmm, targets=None, methods=None, metrics=("hr", "drmst"), show_episodes=True,
-                               width=7.2, panel_h=2.1, title=None, fs=(9, 8, 7), seed=0):
+                               width=14.0, panel_h=1.75, title=None, fs=(14, 12, 11), seed=0):
     """
     Quantitative comparison of the stratification across methods, one column group per target (+ 'median' =
     median over targets of the per-target medians):
@@ -1533,15 +1727,18 @@ def plot_km_methods_separation(kmm, targets=None, methods=None, metrics=("hr", "
       drmst  : ΔRMST = RMST(low) − RMST(high) in months (0 = no separation), same encoding;
       dloghr : Δlog HR (adapted − zero-shot, paired per split): > 0 = adaptation sharpens the stratification.
     A method whose markers sit above the grey circle separates the risk groups better than the zero-shot model.
-    kmm : output of km_risk_groups_methods.
+    kmm : output of km_risk_groups_methods. width / panel_h in inches; fs = (titles, ticks / legend, notes) in pt.
     """
     methods = list(methods or kmm["methods"])
     targets = list(targets or kmm["targets"])
     f_lab, f_tick, f_ann = fs
-    st, alpha = kmm["stats"], kmm["alpha"]
+    st = kmm["stats"]
     mo = _KM_TIME["months"]
-    lab = {"hr": "HR high vs low\n(log scale)", "drmst": f"ΔRMST low − high\n(months, τ = {kmm['tau_years']:g} y)",
-           "dloghr": "Δlog HR\n(adapted − zero-shot)"}
+    head = {"hr": "Hazard ratio, high vs low risk", "drmst": f"Restricted mean survival gap (τ = {kmm['tau_years']:g} y)",
+            "dloghr": "Change in log HR after adaptation"}
+    lab = {"hr": "HR (log scale)", "drmst": "ΔRMST low − high\n(months)", "dloghr": "Δlog HR\n(adapted − ZS)"}
+    cue = {"hr": "higher = better separation", "drmst": "higher = better separation",
+           "dloghr": "> 0: adaptation sharpens separation"}
     val = {"hr": lambda d: d.hr, "drmst": lambda d: d.drmst / mo, "dloghr": lambda d: d.dlogHR_vs_zs}
     ref = {"hr": 1.0, "drmst": 0.0, "dloghr": 0.0}
     cols = targets + ["median"]
@@ -1549,19 +1746,24 @@ def plot_km_methods_separation(kmm, targets=None, methods=None, metrics=("hr", "
     w = 0.84 / nm
     off = {"zero-shot": -0.42 + 0.5 * w, **{m: -0.42 + (i + 1.5) * w for i, m in enumerate(methods)}}
     rng = np.random.default_rng(seed)
-    fig, axes = plt.subplots(len(metrics), 1, figsize=(width, panel_h * len(metrics) + 0.9), sharex=True, squeeze=False)
-    axes = axes[:, 0]
-    with mpl.rc_context({"font.size": f_tick}):
+    n = len(metrics)
+    L, R, T, B, HG = 1.25, 0.12, 1.32, 0.60, 0.46
+    H = T + n * panel_h + (n - 1) * HG + B
+    with mpl.rc_context({"font.size": f_tick, "xtick.labelsize": f_tick, "ytick.labelsize": f_tick,
+                         "axes.linewidth": 0.9}):
+        fig, axes = plt.subplots(n, 1, figsize=(width, H), sharex=True, squeeze=False)
+        axes = axes[:, 0]
+        fig.subplots_adjust(left=L / width, right=1 - R / width, top=1 - T / H, bottom=B / H, hspace=HG / panel_h)
         for ax, met in zip(axes, metrics):
-            ax.axhline(ref[met], color="0.35", lw=0.9, zorder=0)
+            ax.axhline(ref[met], color="0.35", lw=1.0, zorder=1)
             med = {mm: [] for mm in ["zero-shot"] + methods}
             for xi, c in enumerate(cols):
                 if c == "median":
                     for mm, v in med.items():
                         if v and not (mm == "zero-shot" and met == "dloghr"):
-                            ax.plot(xi + off[mm], np.nanmedian(v), "o" if mm == "zero-shot" else _mmk(mm), ms=6.5,
-                                    mfc="white" if mm == "zero-shot" else _mcol(mm), mec="0.35" if mm == "zero-shot" else "k",
-                                    mew=1.1 if mm == "zero-shot" else 0.5, zorder=4)
+                            ax.plot(xi + off[mm], np.nanmedian(v), "o" if mm == "zero-shot" else _mmk(mm), ms=9,
+                                    mfc="white" if mm == "zero-shot" else _mcol(mm), mec="0.3" if mm == "zero-shot" else "k",
+                                    mew=1.5 if mm == "zero-shot" else 0.7, zorder=4)
                     continue
                 d = st[st.cohort == c]
                 z = d[(d.model == "zero-shot") & (d.method == methods[0])]
@@ -1569,10 +1771,10 @@ def plot_km_methods_separation(kmm, targets=None, methods=None, metrics=("hr", "
                     zv = val[met](z).values
                     med["zero-shot"].append(np.nanmedian(zv))
                     if met == "hr" and len(z) == 1 and pd.notna(z.hr_lo.iloc[0]):
-                        ax.plot([xi + off["zero-shot"]] * 2, [z.hr_lo.iloc[0], z.hr_hi.iloc[0]], color="0.6", lw=1.2, zorder=2)
+                        ax.plot([xi + off["zero-shot"]] * 2, [z.hr_lo.iloc[0], z.hr_hi.iloc[0]], color="0.55", lw=1.6, zorder=2)
                     elif len(zv) > 1:
-                        ax.plot([xi + off["zero-shot"]] * 2, np.nanpercentile(zv, [25, 75]), color="0.6", lw=1.2, zorder=2)
-                    ax.plot(xi + off["zero-shot"], np.nanmedian(zv), "o", ms=6.5, mfc="white", mec="0.35", mew=1.1, zorder=4)
+                        ax.plot([xi + off["zero-shot"]] * 2, np.nanpercentile(zv, [25, 75]), color="0.55", lw=1.6, zorder=2)
+                    ax.plot(xi + off["zero-shot"], np.nanmedian(zv), "o", ms=9, mfc="white", mec="0.3", mew=1.5, zorder=4)
                 for m in methods:
                     a = d[(d.model == "adapted") & (d.method == m)]
                     if a.empty:
@@ -1584,53 +1786,55 @@ def plot_km_methods_separation(kmm, targets=None, methods=None, metrics=("hr", "
                     med[m].append(np.median(v))
                     xx = xi + off[m]
                     if show_episodes and v.size > 1:
-                        ax.scatter(xx + rng.uniform(-0.28, 0.28, v.size) * w, v, s=6, color=_mcol(m), alpha=0.35,
+                        ax.scatter(xx + rng.uniform(-0.3, 0.3, v.size) * w, v, s=11, color=_mcol(m), alpha=0.3,
                                    lw=0, zorder=2)
-                    ax.plot([xx, xx], np.percentile(v, [25, 75]), color=_mcol(m), lw=2.4, solid_capstyle="butt", zorder=3)
-                    ax.plot(xx, np.median(v), _mmk(m), ms=6, color=_mcol(m), mec="k", mew=0.5, zorder=4)
+                    ax.plot([xx, xx], np.percentile(v, [25, 75]), color=_mcol(m), lw=3.2, solid_capstyle="butt", zorder=3)
+                    ax.plot(xx, np.median(v), _mmk(m), ms=9 if _mmk(m) != "s" else 8, color=_mcol(m), mec="k",
+                            mew=0.7, zorder=4)
             if met == "hr":
                 ax.set_yscale("log")
-                lo_, hi_ = ax.get_ylim()
-                tk = [v for v in (0.125, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 8, 16) if lo_ <= v <= hi_]
-                ax.yaxis.set_major_locator(mpl.ticker.FixedLocator(tk))
-                ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
-                ax.yaxis.set_minor_locator(mpl.ticker.NullLocator())
-            ax.set_ylabel(lab[met], fontsize=f_lab, linespacing=1.15)
-            ax.grid(axis="y", color="0.92", lw=0.6, zorder=0)
-            ax.axvspan(len(cols) - 1.5, len(cols) - 0.5, color="0.95", zorder=0)
+            ax.set_ylabel(lab[met], fontsize=f_tick + 1, linespacing=1.1)
+            ax.grid(axis="y", which="major", color="0.88", lw=0.7, zorder=0)
+            ax.axvspan(len(cols) - 1.5, len(cols) - 0.5, color="0.94", lw=0, zorder=0)
             ax.spines[["top", "right"]].set_visible(False)
-            cue = {"hr": "higher = better separation", "drmst": "higher = better separation",
-                   "dloghr": "> 0: adaptation sharpens"}[met]
-            ax.text(0.995, 0.97, cue, transform=ax.transAxes, ha="right", va="top", fontsize=f_ann, color="0.35",
-                    style="italic")
+            ax.set_title(head[met], loc="left", fontsize=f_lab - 1, fontweight="bold", pad=5)
+            ax.set_title(cue[met], loc="right", fontsize=f_ann, color="0.35", style="italic", pad=5)
+            ax.tick_params(axis="y", which="minor", length=2.5)
+        for ax, met in zip(axes, metrics):                       # ticks need the final limits and layout
+            (_log_yticks if met == "hr" else _dense_yticks)(ax, f_tick)
         axes[-1].set_xticks(range(len(cols)))
-        axes[-1].set_xticklabels([rs.short(c) if c != "median" else "median\nover targets" for c in cols], fontsize=f_tick)
+        axes[-1].set_xticklabels([rs.short(c) if c != "median" else "median over\ntargets" for c in cols],
+                                 fontsize=f_tick, linespacing=1.0)
+        axes[-1].get_xticklabels()[-1].set_fontweight("bold")
         axes[-1].set_xlim(-0.55, len(cols) - 0.45)
-        axes[-1].tick_params(axis="x", length=0)
+        for a in axes:
+            a.tick_params(axis="x", length=0, pad=5)
+        fig.align_ylabels(axes)
         for a, letter in zip(axes, "ABCD"):
-            a.text(-0.11, 1.02, letter, transform=a.transAxes, ha="left", va="bottom", fontsize=f_lab + 2, fontweight="bold")
-        hs = [mpl.lines.Line2D([], [], marker="o", ls="", ms=6, mfc="white", mec="0.35", mew=1.1, label="zero-shot")]
-        hs += [mpl.lines.Line2D([], [], marker=_mmk(m), ls="", ms=6, color=_mcol(m), mec="k", mew=0.5, label=m)
+            a.text(-L / width * 0.98 / a.get_position().width, 1.0, letter, transform=a.transAxes, ha="left",
+                   va="bottom", fontsize=f_lab + 2, fontweight="bold")
+        hs = [mpl.lines.Line2D([], [], marker="o", ls="", ms=9, mfc="white", mec="0.3", mew=1.5, label="zero-shot")]
+        hs += [mpl.lines.Line2D([], [], marker=_mmk(m), ls="", ms=9, color=_mcol(m), mec="k", mew=0.7, label=mname(m))
                for m in methods]
-        hs.append(mpl.lines.Line2D([], [], color="0.4", lw=2.4, label="IQR over episodes"))
+        hs.append(mpl.lines.Line2D([], [], color="0.4", lw=3.2, label="IQR over episodes"))
         if show_episodes:
-            hs.append(mpl.lines.Line2D([], [], marker="o", ls="", ms=3, color="0.4", alpha=0.5, label="one episode"))
-        H = fig.get_figheight()
+            hs.append(mpl.lines.Line2D([], [], marker="o", ls="", ms=4.5, color="0.4", alpha=0.5, label="one episode"))
         fig.legend(handles=hs, loc="upper left", ncol=len(hs), frameon=False, fontsize=f_tick, borderaxespad=0,
-                   bbox_to_anchor=(0.005, 1 - 0.30 / H), handletextpad=0.3, columnspacing=1.2)
-        fig.suptitle(title if title is not None else _km_title(kmm, ": separation by adaptation method"),
-                     x=0.005, y=1 - 0.05 / H, ha="left", va="top", fontsize=f_lab)
-        fig.subplots_adjust(left=0.13, right=0.99, top=1 - 0.75 / H, bottom=0.30 / H + 0.05, hspace=0.15)
+                   bbox_to_anchor=(0.004, 1 - 0.74 / H), handletextpad=0.5, columnspacing=2.4)
+        t0, sub = _km_title_parts(kmm, "risk-group separation by adaptation method")
+        _fig_header(fig, title or t0, sub, f_lab + 1, f_ann)
     return fig
 
 
 def plot_km_methods_gap(kmm, targets=None, methods=None, time_unit="years", t_max=None, band=(25, 75), ncols=None,
-                        width=7.2, panel_h=1.9, title=None, fs=(9, 8, 7)):
+                        width=15.0, panel_h=2.7, title=None, fs=(14, 12, 11), n_markers=6):
     """
     One panel per target: survival gap S_low(t) − S_high(t) between the predicted low- and high-risk groups
     (the vertical distance between the two KM curves; its area up to τ is ΔRMST): zero-shot black full line, each
     adaptation method dashed in its colour (pooled over episodes) with the `band` percentiles of the per-episode
     gaps. Overlays every method on the same axes; above the black line = that method separates better at time t.
+    Markers (n_markers per curve, staggered between curves) identify the lines without relying on colour.
+    ncols : default = all targets in one row (up to 5), else 3. width / panel_h in inches; fs in pt.
     """
     methods = list(methods or kmm["methods"])
     targets = list(targets or kmm["targets"])
@@ -1638,12 +1842,11 @@ def plot_km_methods_gap(kmm, targets=None, methods=None, time_unit="years", t_ma
     k = _KM_TIME[time_unit]
     A = kmm["assign"]
     n = len(targets)
-    ncols = ncols or min(n, 3)
+    ncols = ncols or (n if n <= 5 else 3)
     nrows = int(np.ceil(n / ncols))
-    fig, axes = plt.subplots(nrows, ncols, figsize=(width, panel_h * nrows + 0.35 * (nrows - 1) + 1.0),
-                             squeeze=False, sharey=True)
-    for ax in axes.ravel()[n:]:
-        ax.set_visible(False)
+    L, R, T, B, HG, WG = 1.15, 0.12, 1.40, 0.62, 0.75, 0.22
+    pw = (width - L - R - (ncols - 1) * WG) / ncols
+    H = T + nrows * panel_h + (nrows - 1) * HG + B
 
     def gap(g, grid, w=True):
         h, l = g[g.group == "high"], g[g.group == "low"]
@@ -1652,43 +1855,69 @@ def plot_km_methods_gap(kmm, targets=None, methods=None, time_unit="years", t_ma
         return (_step_at(*_km_curve(l.time, l.event, l.w if w else None), grid)
                 - _step_at(*_km_curve(h.time, h.event, h.w if w else None), grid))
 
-    with mpl.rc_context({"font.size": f_tick, "xtick.labelsize": f_tick, "ytick.labelsize": f_tick}):
+    NG = 400
+    series = ["zero-shot"] + methods
+
+    def mk_idx(j):                                        # staggered marker positions, curve j of len(series)
+        base = np.linspace(0.06, 0.94, n_markers) * (NG - 1)
+        return np.clip((base + (j - (len(series) - 1) / 2) * 0.035 * NG).round().astype(int), 0, NG - 1)
+
+    with mpl.rc_context({"font.size": f_tick, "xtick.labelsize": f_tick, "ytick.labelsize": f_tick,
+                         "axes.linewidth": 0.9}):
+        fig, axes = plt.subplots(nrows, ncols, figsize=(width, H), squeeze=False, sharey=True)
+        fig.subplots_adjust(left=L / width, right=1 - R / width, top=1 - T / H, bottom=B / H,
+                            hspace=HG / panel_h, wspace=WG / pw)
+        for ax in axes.ravel()[n:]:
+            ax.set_visible(False)
         for i, (ax, c) in enumerate(zip(axes.ravel(), targets)):
             gc = A[A.cohort == c]
             tmax = t_max if t_max is not None else gc.time.max() / k
-            grid = np.linspace(0, tmax * k, 400)
-            ax.axhline(0, color="0.55", lw=0.8, zorder=0)
+            grid = np.linspace(0, tmax * k, NG)
+            ax.axhline(0, color="0.45", lw=1.0, zorder=1)
             z = gc[(gc.model == "zero-shot") & (gc.method == methods[0])]
-            ax.step(grid / k, gap(z, grid), where="post", color="k", lw=1.6, zorder=5)
-            for m in methods:
+            gz = gap(z, grid)
+            ax.step(grid / k, gz, where="post", color="k", lw=2.0, zorder=5)
+            ax.plot(grid[mk_idx(0)] / k, gz[mk_idx(0)], "o", ls="", ms=7, mfc="white", mec="k", mew=1.4, zorder=6)
+            for j, m in enumerate(methods, 1):
                 a = gc[(gc.model == "adapted") & (gc.method == m)]
                 if a.empty:
                     continue
-                ax.step(grid / k, gap(a, grid), where="post", color=_mcol(m), ls="--", lw=1.4, zorder=4)
+                ga = gap(a, grid)
+                ax.step(grid / k, ga, where="post", color=_mcol(m), ls="--", lw=1.8, zorder=4)
+                ax.plot(grid[mk_idx(j)] / k, ga[mk_idx(j)], _mmk(m), ls="", ms=7 if _mmk(m) != "s" else 6.3,
+                        color=_mcol(m), mec="k", mew=0.6, zorder=6)
                 if band and a.groupby(["split", "episode"]).ngroups > 1:
                     G = np.vstack([gap(ge, grid, w=False) for _, ge in a.groupby(["split", "episode"])])
                     lo, hi = np.nanpercentile(G, band, axis=0)
-                    ax.fill_between(grid / k, lo, hi, step="post", color=_mcol(m), alpha=0.12, lw=0, zorder=1)
-            ax.set_title(_target_title(gc[gc.method == methods[0]], c), fontsize=f_lab, loc="left", pad=3)
+                    ax.fill_between(grid / k, lo, hi, step="post", color=_mcol(m), alpha=0.12, lw=0, zorder=2)
+            zs = gc[(gc.method == methods[0]) & (gc.model == "zero-shot")]
+            n_pt = zs.groupby("split").pid.nunique().mean()
+            n_ev = zs.drop_duplicates(["split", "pid"]).groupby("split").event.sum().mean()
+            ax.set_title(rs.short(c), loc="left", fontsize=f_lab, fontweight="bold", pad=5)
+            ax.set_title(f"n = {n_pt:.0f} · {n_ev:.0f} events", loc="right", fontsize=f_ann, color="0.3", pad=5)
             ax.set_xlim(0, tmax)
             ax.xaxis.set_major_locator(MaxNLocator(nbins=5, integer=time_unit != "days"))
-            ax.grid(axis="y", color="0.92", lw=0.6, zorder=0)
+            ax.grid(axis="y", which="major", color="0.88", lw=0.7, zorder=0)
             ax.spines[["top", "right"]].set_visible(False)
-            ax.set_xlabel(f"time ({time_unit})", fontsize=f_lab, labelpad=1)
+            ax.tick_params(axis="y", which="minor", length=2.5)
             if i % ncols == 0:
-                ax.set_ylabel(r"$S_\mathrm{low}(t) - S_\mathrm{high}(t)$", fontsize=f_lab)
-        hs = [mpl.lines.Line2D([], [], color="k", lw=1.6, label="zero-shot")]
-        hs += [mpl.lines.Line2D([], [], color=_mcol(m), ls="--", lw=1.4, label=m) for m in methods]
+                ax.set_ylabel("survival gap\n" + r"$S_\mathrm{low}(t) - S_\mathrm{high}(t)$", fontsize=f_tick + 1,
+                              linespacing=1.15)
+                ax.yaxis.set_tick_params(labelleft=True)
+        _dense_yticks(axes[0, 0], f_tick)
+        fig.supxlabel(f"time ({time_unit})", fontsize=f_tick + 1, y=0.03 / H, va="bottom")
+        hs = [mpl.lines.Line2D([], [], color="k", lw=2.0, marker="o", ms=7, mfc="white", mec="k", mew=1.4,
+                               label="zero-shot")]
+        hs += [mpl.lines.Line2D([], [], color=_mcol(m), ls="--", lw=1.8, marker=_mmk(m), ms=7, mec="k", mew=0.6,
+                                label=mname(m)) for m in methods]
         if band and kmm["adapted"] == "pooled":
             hs.append(mpl.patches.Patch(color="0.5", alpha=0.25, lw=0, label=f"episodes, {band[0]}–{band[1]}th pct"))
-        H = fig.get_figheight()
         fig.legend(handles=hs, loc="upper left", ncol=len(hs), frameon=False, fontsize=f_tick, borderaxespad=0,
-                   bbox_to_anchor=(0.005, 1 - 0.30 / H), handlelength=2.0, columnspacing=1.2)
-        fig.suptitle(title if title is not None else _km_title(kmm, ": survival gap by adaptation method"),
-                     x=0.005, y=1 - 0.05 / H, ha="left", va="top", fontsize=f_lab)
-        fig.tight_layout(rect=(0, 0, 1, 1 - 0.45 / H), h_pad=0.8)
+                   bbox_to_anchor=(0.004, 1 - 0.78 / H), handlelength=3.0, handletextpad=0.5, columnspacing=2.2)
+        t0, sub = _km_title_parts(kmm, "survival gap by adaptation method")
+        _fig_header(fig, title or t0, sub + "; above the zero-shot line = better separation at time t",
+                    f_lab + 1, f_ann)
     return fig
-
 
 
 _PASTEL = {"high": "#D67272", "low": "#6495C2"}

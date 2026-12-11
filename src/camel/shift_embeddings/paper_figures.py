@@ -141,7 +141,7 @@ SMK = {"pretrain": "o", "meta": "o", "direct": "o"}
 # adaptation protocols
 PCOL = {"head": "#AE417A", "full": "#CD8F3B", "meta": "#3C7C78"}
 PMK = {"head": "o", "full": "s", "meta": "^"}
-PLAB = {"head": "Head-only", "full": "Full fine-tuning", "meta": "K-step SGD"}
+PLAB = {"head": "Head-only", "full": "Full fine-tuning", "meta": "K-step"}
 
 # adaptation-gain heatmaps: 9 binned steps, blue = deterioration, red = improvement, centred on 0
 GAIN_COLORS = ["#3565A7", "#6390B9", "#9BBCD3", "#D5E3EE", "#F7F7F7", "#EED5C7", "#DEA48E", "#BF6352", "#A32A31"]
